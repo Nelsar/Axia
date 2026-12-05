@@ -47,12 +47,14 @@ public class LogMaskingTests
     }
 
     [Fact]
-    public async Task ARefusalLoggedWithItsException_DoesNotNameTheAccountThroughIt()
+    public async Task ARefusedRow_IsLoggedWithItsReason_AndNoAccount()
     {
-        // The line names the account masked; the exception attached to it used to name it in full.
-        // Here the refusals come from the real code that words them: an address the domain
-        // rejects, and an account that vanished between being found and being checked, which
-        // PrivilegeGuard refuses with the 404 that quoted its DN.
+        // The line names the account masked, and the reason it was refused. The exception used to
+        // be attached as well, and once named the account in full; it is left off now, because a
+        // refusal's reason is the whole story and a stack trace per bad row only buried the lines
+        // that matter. The refusals come from the real code that words them: an address the
+        // domain rejects, and an account that vanished between being found and being checked,
+        // which PrivilegeGuard refuses with the 404 that once quoted its DN.
         var resolver = new Mock<IPermissionResolver>();
         resolver.Setup(x => x.ResolveAsync(It.IsAny<string>(), It.IsAny<Guid?>(), It.IsAny<CancellationToken>()))
             .ReturnsAsync(new HashSet<string>(Permissions.All));
@@ -75,10 +77,12 @@ public class LogMaskingTests
         // Both rows failed, each for its own reason, and the caller can still tell which is which
         // by the address each row carries.
         Assert.All(response.Items, item => Assert.Equal(BulkOperationStatus.Failed, item.Status));
-        var refusals = log.Entries.Where(e => e.Exception is not null).ToList();
+        var refusals = log.Entries
+            .Where(e => e.Message.StartsWith("Bulk user operation failed for", StringComparison.Ordinal))
+            .ToList();
         Assert.Equal(2, refusals.Count);
-        Assert.All(refusals, entry => Assert.DoesNotContain("ivan.petrov", entry.Exception!.ToString(),
-            StringComparison.OrdinalIgnoreCase));
+        Assert.All(refusals, entry => Assert.Null(entry.Exception));
+        Assert.Equal(response.Items.Select(item => item.Message), refusals.Select(entry => entry.Properties["Reason"]));
         log.AssertNothingContains("ivan.petrov");
     }
 
@@ -160,9 +164,9 @@ public class LogMaskingTests
 
         /// <summary>
         /// Checks the rendered line and every property. The exception is left out on purpose:
-        /// most of these tests supply their own. Whether the application's own exceptions may name
+        /// most of these tests supply their own. Whether the application's own messages may name
         /// an account — they may not — is asserted on them directly, in
-        /// ARefusalLoggedWithItsException_DoesNotNameTheAccountThroughIt and
+        /// ARefusedRow_IsLoggedWithItsReason_AndNoAccount and
         /// ResourceMessageTests.NoMessage_RepeatsAnAccount.
         /// </summary>
         public void AssertNothingContains(string text)
