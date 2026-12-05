@@ -139,12 +139,21 @@ public class LdapConnectionFactory
     /// stop at the same point. Set through the search constraints because handing those to
     /// Constraints sets the base limits and the search limits together; searches that clone them
     /// to add a paging control keep both.
+    ///
+    /// The size limit is the one bound deliberately lifted. The library's default MaxResults is
+    /// 1000, and it goes out as the sizeLimit of every search request; a directory applies that to
+    /// a paged search as a whole, not to each page. So every listing stopped at the thousandth
+    /// entry with "Size Limit Exceeded" and was reported as truncated: users past it could not be
+    /// found, edited or deleted, and a new account — written last, so read last — was the first to
+    /// fall off. The listings page through the directory on purpose; whatever limit the directory
+    /// itself sets for the bind account still applies.
     /// </summary>
     private void LimitOperations(LdapConnection conn)
     {
         var constraints = conn.SearchConstraints;
         constraints.TimeLimit = _settings.OperationTimeoutSeconds * 1000;
         constraints.ServerTimeLimit = _settings.OperationTimeoutSeconds;
+        constraints.MaxResults = 0;
         conn.Constraints = constraints;
     }
 
