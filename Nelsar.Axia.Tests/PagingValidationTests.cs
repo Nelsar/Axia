@@ -22,6 +22,11 @@ namespace Nelsar.Axia.Tests;
 /// HasMore is false" looped forever; <c>pageSize=-1</c> reached <c>Take(-1)</c> and left as a 500;
 /// <c>pageSize=int.MaxValue</c> defeated paging altogether and overflowed the next offset to a
 /// negative number on the way out.
+///
+/// The page token is held to the same standard. One the API never issued — <c>True</c>, a
+/// negative number, anything but an offset — was read as the first page, which answered with
+/// <c>hasMore</c> and a token for the second; a client that mangled the token on the way back
+/// re-read the first pages forever without ever being told.
 /// </summary>
 public class PagingValidationTests
 {
@@ -88,6 +93,89 @@ public class PagingValidationTests
         Assert.IsAssignableFrom<DomainException>(failure);
 
         repo.Verify(x => x.GetRecentAsync(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+    }
+
+    /// <summary>Every paged request again, with a valid page size and the given token.</summary>
+    private static object[] PagedRequestsWithToken(string? token) =>
+    [
+        new SearchUsersQuery(null, 50, token),
+        new SearchGroupsQuery(null, 50, token),
+        new SearchComputersQuery(null, 50, token),
+        new SearchOrganizationalUnitsQuery(null, 50, token),
+        new GetRecentAuditEventsQuery(50, token),
+    ];
+
+    private static async Task<FluentValidation.Results.ValidationResult> Validate(IServiceProvider provider, object request)
+    {
+        var validatorType = typeof(IValidator<>).MakeGenericType(request.GetType());
+        var validator = (IValidator?)provider.GetService(validatorType);
+        Assert.NotNull(validator);
+        return await validator.ValidateAsync(new ValidationContext<object>(request));
+    }
+
+    [Theory]
+    [InlineData("True")]
+    [InlineData("abc")]
+    [InlineData("-1")]
+    [InlineData("+20")]
+    [InlineData(" 20")]
+    [InlineData("1.5")]
+    [InlineData("99999999999")]
+    public async Task EveryPagedRequest_RejectsAPageTokenItDidNotIssue(string token)
+    {
+        var provider = Pipeline();
+
+        foreach (var request in PagedRequestsWithToken(token))
+        {
+            var result = await Validate(provider, request);
+            Assert.False(result.IsValid, $"{request.GetType().Name} accepted the page token '{token}'.");
+        }
+    }
+
+    [Theory]
+    [InlineData(null)]
+    [InlineData("")]
+    [InlineData("0")]
+    [InlineData("200")]
+    public async Task EveryPagedRequest_AcceptsAPageTokenItCouldHaveIssued(string? token)
+    {
+        var provider = Pipeline();
+
+        foreach (var request in PagedRequestsWithToken(token))
+        {
+            var result = await Validate(provider, request);
+            Assert.True(result.IsValid, $"{request.GetType().Name} refused the page token '{token}'.");
+        }
+    }
+
+    [Fact]
+    public async Task AnInvalidPageToken_IsRefusedBeforeTheHandlerRuns()
+    {
+        var repo = new Mock<IAuditRepository>();
+
+        var sender = Pipeline(services => services.AddSingleton(repo.Object))
+            .GetRequiredService<ISender>();
+
+        var failure = await Assert.ThrowsAsync<DomainValidationException>(
+            () => sender.Send(new GetRecentAuditEventsQuery(50, "True")));
+
+        // Names the parameter, so the client author knows which value to look at.
+        Assert.Contains("pageToken", failure.Message);
+        repo.Verify(x => x.GetRecentAsync(It.IsAny<int>(), It.IsAny<int>()), Times.Never);
+    }
+
+    [Fact]
+    public async Task AnIssuedPageToken_ReachesTheHandlerAsItsOffset()
+    {
+        var repo = new Mock<IAuditRepository>();
+        repo.Setup(x => x.GetRecentAsync(100, 50)).ReturnsAsync(([], false));
+
+        var sender = Pipeline(services => services.AddSingleton(repo.Object))
+            .GetRequiredService<ISender>();
+
+        await sender.Send(new GetRecentAuditEventsQuery(50, "100"));
+
+        repo.Verify(x => x.GetRecentAsync(100, 50), Times.Once);
     }
 
     [Fact]

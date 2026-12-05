@@ -206,6 +206,9 @@
   <data name="PageSizeOutOfRange" xml:space="preserve">
     <value>Page size must be between {0} and {1}.</value>
   </data>
+  <data name="PageTokenInvalid" xml:space="preserve">
+    <value>The page token is not valid. Send the pageToken returned with the previous page unchanged, or leave it out to start from the first page.</value>
+  </data>
   <data name="GeneratedItemLimitOutOfRange" xml:space="preserve">
     <value>The number of items to generate must be between {0} and {1}.</value>
   </data>

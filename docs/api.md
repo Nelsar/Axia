@@ -40,7 +40,7 @@ List endpoints for groups, units, computers, user search and the audit log take:
 | --- | --- | --- |
 | `filter` | — | Free text; see each endpoint |
 | `pageSize` | `50` | 1–200; outside that is `400` |
-| `pageToken` | — | From the previous page's `pageToken` |
+| `pageToken` | — | From the previous page's `pageToken`; one the API did not issue is `400` |
 
 and answer:
 
@@ -48,7 +48,7 @@ and answer:
 {
   "items": [ … ],
   "pageSize": 200,
-  "pageToken": "MjAw",
+  "pageToken": "200",
   "hasMore": true,
   "isComplete": true
 }
@@ -159,6 +159,9 @@ Bulk response:
   "items": [ { "email": "…", "status": "completed" | "failed", "message": "…", "user": { … } } ]
 }
 ```
+
+A job is `completed` once every row has been attempted, however the rows went; `failed` means the
+job itself did not run to the end, and `errorMessage` says so.
 
 Generator request: `{ pattern?, rawText?, regexPattern?, usernameTemplate?, transliterate, checkConflicts, maxItems }`.
 Response: `{ items: [...], count, details?: [{ value, exists }] }`. See

@@ -63,7 +63,11 @@ internal class BulkUserBackgroundService : BackgroundService
                 var response = await users.ProcessQueuedBulkAsync(job.Requests, stoppingToken);
                 job.Results.Clear();
                 job.Results.AddRange(response.Items);
-                job.State = response.FailedCount > 0 ? BulkJobState.Failed : BulkJobState.Completed;
+                // Every row was attempted, so the job is done — whatever became of its rows. A
+                // row that failed says so in FailedCount and in its own result. Failed was set
+                // here too, which made "two of three created" read the same as a job that never
+                // ran at all, and contradicted the documented status.
+                job.State = BulkJobState.Completed;
                 job.ErrorMessage = response.ErrorMessage;
                 job.CompletedAt = DateTime.UtcNow;
             }

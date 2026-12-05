@@ -20,7 +20,11 @@ internal sealed record SearchOrganizationalUnitsQuery(string? Filter, int PageSi
 
 internal sealed class SearchOrganizationalUnitsQueryValidator : AbstractValidator<SearchOrganizationalUnitsQuery>
 {
-    public SearchOrganizationalUnitsQueryValidator() => RuleFor(q => q.PageSize).PageSize();
+    public SearchOrganizationalUnitsQueryValidator()
+    {
+        RuleFor(q => q.PageSize).PageSize();
+        RuleFor(q => q.PageToken).PageToken();
+    }
 }
 
 internal sealed class SearchOrganizationalUnitsQueryHandler

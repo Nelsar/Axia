@@ -185,6 +185,9 @@
   <data name="PageSizeOutOfRange" xml:space="preserve">
     <value>Размер страницы должен быть от {0} до {1}.</value>
   </data>
+  <data name="PageTokenInvalid" xml:space="preserve">
+    <value>Недопустимый маркер страницы. Передайте без изменений pageToken, полученный с предыдущей страницей, или не указывайте его, чтобы начать с первой страницы.</value>
+  </data>
   <data name="GeneratedItemLimitOutOfRange" xml:space="preserve">
     <value>Количество генерируемых элементов должно быть от {0} до {1}.</value>
   </data>

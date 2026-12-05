@@ -20,7 +20,11 @@ internal sealed record SearchGroupsQuery(string? Filter, int PageSize, string? P
 
 internal sealed class SearchGroupsQueryValidator : AbstractValidator<SearchGroupsQuery>
 {
-    public SearchGroupsQueryValidator() => RuleFor(q => q.PageSize).PageSize();
+    public SearchGroupsQueryValidator()
+    {
+        RuleFor(q => q.PageSize).PageSize();
+        RuleFor(q => q.PageToken).PageToken();
+    }
 }
 
 internal sealed class SearchGroupsQueryHandler : IRequestHandler<SearchGroupsQuery, PagedResponse<GroupDto>>

@@ -181,6 +181,9 @@
   <data name="PageSizeOutOfRange" xml:space="preserve">
     <value>Бет өлшемі {0} мен {1} аралығында болуы тиіс.</value>
   </data>
+  <data name="PageTokenInvalid" xml:space="preserve">
+    <value>Бет маркері жарамсыз. Алдыңғы бетпен бірге келген pageToken мәнін өзгертпей жіберіңіз немесе бірінші беттен бастау үшін оны көрсетпеңіз.</value>
+  </data>
   <data name="GeneratedItemLimitOutOfRange" xml:space="preserve">
     <value>Жасалатын элементтер саны {0} мен {1} аралығында болуы тиіс.</value>
   </data>
