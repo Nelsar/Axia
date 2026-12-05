@@ -1,7 +1,6 @@
 import { ApiError } from "../../api/client";
 import { t } from "../../lib/i18n";
 import type { UserListingResponse } from "../../api/dto";
-import { DIRECTORY_COUNT_PAGE_SIZE } from "../../hooks/useDashboardData";
 import type { DirectoryCount } from "../../hooks/useDashboardData";
 
 /**
@@ -32,6 +31,7 @@ export function directoryCountNote(result: DirectoryCount, unsupportedNote: stri
     return t("dashboard.apiUnavailable");
   }
   if (!result.isComplete) return t("dashboard.incompleteCount");
-  if (result.hasMore) return t("dashboard.firstPageOnly", { size: DIRECTORY_COUNT_PAGE_SIZE });
+  // The walk stopped at its page limit: the count is exactly how many were seen, and there are more.
+  if (result.hasMore) return t("dashboard.firstPageOnly", { size: result.count });
   return null;
 }
