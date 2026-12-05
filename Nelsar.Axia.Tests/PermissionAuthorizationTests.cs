@@ -188,6 +188,45 @@ public class PermissionAuthorizationTests
         Assert.Contains($"requires {Permissions.UsersCreate}", entry.Details);
     }
 
+    [Theory]
+    [InlineData("POST", "/api/v1/users")]   // a change, audited as refused
+    [InlineData("GET", "/api/v1/audit-events")] // a read, not audited
+    public async Task ARefusalByTheEndpoint_SaysWhy(string method, string path)
+    {
+        // The framework's own 403 had no body, where every refusal further in says why in
+        // { message }; a client reading the body got nothing for the commonest one of all.
+        using var factory = FactoryForMemberOf("UserEditors");
+        var client = SignedIn(factory, "editor-only@example.com");
+
+        var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), path)
+        {
+            Content = method == "POST" ? JsonContent.Create(new UserCreateRequest
+            {
+                Email = "newuser@example.com",
+                Name = "New User",
+                Password = "Password123!"
+            }) : null
+        });
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
+        Assert.Equal("You are not permitted to perform this operation.", body!["message"]);
+    }
+
+    [Fact]
+    public async Task ARefusalByTheEndpoint_SaysWhyInTheRequestedLanguage()
+    {
+        using var factory = FactoryForMemberOf("UserEditors");
+        var client = SignedIn(factory, "editor-only@example.com");
+        client.DefaultRequestHeaders.AcceptLanguage.ParseAdd("ru");
+
+        var response = await client.GetAsync("/api/v1/audit-events");
+
+        Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
+        var body = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
+        Assert.Equal("У вас нет прав на выполнение этой операции.", body!["message"]);
+    }
+
     [Fact]
     public async Task AReadRefusedByTheEndpoint_IsNotAudited()
     {
