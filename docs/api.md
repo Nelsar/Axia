@@ -40,7 +40,7 @@ List endpoints for groups, units, computers, user search and the audit log take:
 | --- | --- | --- |
 | `filter` | — | Free text; see each endpoint |
 | `pageSize` | `50` | 1–200; outside that is `400` |
-| `pageToken` | — | From the previous page's `pageToken` |
+| `pageToken` | — | From the previous page's `pageToken`; one the API did not issue is `400` |
 
 and answer:
 
@@ -48,7 +48,7 @@ and answer:
 {
   "items": [ … ],
   "pageSize": 200,
-  "pageToken": "MjAw",
+  "pageToken": "200",
   "hasMore": true,
   "isComplete": true
 }
