@@ -58,6 +58,10 @@
     <value>An unexpected error occurred. Please try again later.</value>
     <comment>500 body. Must not reveal anything about the failure.</comment>
   </data>
+  <data name="PermissionDenied" xml:space="preserve">
+    <value>You are not permitted to perform this operation.</value>
+    <comment>403 body from an endpoint's permission check.</comment>
+  </data>
   <data name="BulkRequestEmpty" xml:space="preserve">
     <value>Bulk request must contain at least one item.</value>
   </data>

@@ -55,6 +55,9 @@
   <data name="UnexpectedError" xml:space="preserve">
     <value>Произошла непредвиденная ошибка. Повторите попытку позже.</value>
   </data>
+  <data name="PermissionDenied" xml:space="preserve">
+    <value>У вас нет прав на выполнение этой операции.</value>
+  </data>
   <data name="BulkRequestEmpty" xml:space="preserve">
     <value>Пакетный запрос должен содержать хотя бы один элемент.</value>
   </data>
