@@ -12,14 +12,13 @@ import type {
 import { can } from "../lib/permissions";
 import type { PageRequest } from "./usePagedList";
 
-// Neither /api/v1/groups nor /api/v1/organizational-units returns a total — the response carries a page
-// and a hasMore flag. So the counter here is the length of one deliberately large page, and
-// hasMore means the number shown is a lower bound rather than a total. The backend walks the
-// whole directory before paginating anyway, so a large pageSize adds it no work.
-//
-// The largest page the API serves, and no larger: this was 1000, which the API refuses with 400,
-// so both counters read "API unavailable" against a directory that was answering perfectly well.
-export const DIRECTORY_COUNT_PAGE_SIZE = MAX_PAGE_SIZE;
+// Neither /api/v1/groups nor /api/v1/organizational-units returns a total — the response carries a page,
+// a pageToken and a hasMore flag. So the counter follows the tokens and adds the pages up, each the
+// largest page the API serves (MAX_PAGE_SIZE; anything larger is refused with 400). The backend
+// walks the whole directory again for every page before slicing it, so the walk stops after
+// DIRECTORY_COUNT_MAX_PAGES; past that, hasMore means the number shown is a lower bound rather than
+// a total.
+const DIRECTORY_COUNT_MAX_PAGES = 5;
 
 /**
  * A counter's result is a discriminated union: either a number with caveats, or a failure. That
@@ -51,10 +50,23 @@ export interface DashboardState {
 type DirectorySearch<T> = (request: PageRequest) => Promise<PagedResponse<T>>;
 
 async function countDirectoryEntries<T>(search: DirectorySearch<T>): Promise<DirectoryCount> {
+  let count = 0;
+  let isComplete = true;
+  let pageToken: string | undefined;
   try {
-    const page = await search({ pageSize: DIRECTORY_COUNT_PAGE_SIZE });
-    return { ok: true, count: page.items.length, hasMore: page.hasMore, isComplete: page.isComplete !== false };
+    for (let pages = 1; ; pages++) {
+      const page = await search({ pageSize: MAX_PAGE_SIZE, pageToken });
+      count += page.items.length;
+      // Every page is cut from a fresh walk, so one truncated walk makes the whole sum provisional.
+      if (page.isComplete === false) isComplete = false;
+      // hasMore without a token cannot be followed; it still means the count falls short.
+      if (!page.hasMore || page.pageToken === null || pages >= DIRECTORY_COUNT_MAX_PAGES) {
+        return { ok: true, count, hasMore: page.hasMore, isComplete };
+      }
+      pageToken = page.pageToken;
+    }
   } catch (error: unknown) {
+    // A page failing part-way leaves a sum that is neither a total nor a known lower bound.
     return { ok: false, error };
   }
 }

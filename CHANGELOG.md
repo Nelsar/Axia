@@ -17,6 +17,12 @@ How a release is cut is in [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
 - winget manifests for `Nelsar.Axia`, in `deploy/winget`, for x64 and arm64. See
   [Windows installer → Through winget](docs/installation-windows.md#through-winget).
 
+### Changed
+
+- The dashboard counts groups and organizational units past the first page: up to 1,000 the number
+  is the total, where beyond 200 it used to read "showing the first 200". The API enumerates the
+  directory again for every page, so the count stops at five pages and says so.
+
 ## [0.3.0] - 2026-10-23
 
 PostgreSQL for the API's own state, Samba AD, and a Windows installer. Accounts and groups created
