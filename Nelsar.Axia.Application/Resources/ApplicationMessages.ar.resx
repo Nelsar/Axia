@@ -271,6 +271,9 @@
   <data name="BulkRowFailedUnexpectedly" xml:space="preserve">
     <value>تعذّرت معالجة هذا الصف بسبب خطأ غير متوقع. التفاصيل في سجل الخادم.</value>
   </data>
+  <data name="BulkJobNoLongerPermitted" xml:space="preserve">
+    <value>لم تُنفَّذ هذه المهمة المجمعة: لم يعد الحساب الذي وضعها في قائمة الانتظار مخوَّلًا بإجراء هذه التغييرات.</value>
+  </data>
   <data name="LoginNotAnActiveDirectoryName" xml:space="preserve">
     <value>لا يمكن أن يكون اسم الدخول — جزء العنوان الذي يسبق @ — اسم حساب في Active Directory: يجب ألا يتجاوز 20 حرفًا وألا يحتوي على " / \ [ ] : ; | = , + * ? &lt; &gt;.</value>
   </data>
