@@ -203,7 +203,22 @@ internal sealed class ProcessBulkUsersCommandHandler
             {
                 item.Status = BulkOperationStatus.Failed;
                 item.Message = ex.Message;
-                _logger.LogWarning(ex, "Bulk user operation failed for {Login}.", LogMask.Login(request.Email));
+
+                if (ex is DirectoryUnavailableException)
+                {
+                    // An outage, not a bad row: what the directory said is in the inner
+                    // exception, and the log is the only place it goes.
+                    _logger.LogWarning(ex, "Bulk user operation failed for {Login}.", LogMask.Login(request.Email));
+                }
+                else
+                {
+                    // A refused row — not found, already taken, not permitted. Its reason is the
+                    // whole story, and was written for the caller, so it names no account. A stack
+                    // trace per bad row only buried the lines that matter: three hundred of them
+                    // for one batch of mistyped addresses.
+                    _logger.LogWarning("Bulk user operation failed for {Login}: {Reason}",
+                        LogMask.Login(request.Email), ex.Message);
+                }
             }
             catch (Exception ex)
             {
@@ -221,6 +236,10 @@ internal sealed class ProcessBulkUsersCommandHandler
 
         return new BulkOperationResponse<BulkUserResult>
         {
+            // Every row has been attempted by the time this returns. Left unset, a synchronous
+            // batch answered with the property's default, "pending", for work already done.
+            // A queued job's state is the worker's to set; it does not read this one.
+            State = BulkJobStateValue.Completed,
             Items = results,
             CompletedCount = results.Count(x => x.Status == BulkOperationStatus.Completed),
             FailedCount = results.Count(x => x.Status == BulkOperationStatus.Failed)

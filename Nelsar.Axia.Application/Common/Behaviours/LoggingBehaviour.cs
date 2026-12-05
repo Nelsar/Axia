@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using MediatR;
 using Microsoft.Extensions.Logging;
+using Nelsar.Axia.Contracts.Exceptions;
 using Nelsar.Axia.Domain.Exceptions;
 
 namespace Nelsar.Axia.Application.Common.Behaviours;
@@ -61,7 +62,10 @@ internal sealed class LoggingBehaviour<TRequest, TResponse> : IPipelineBehavior<
             _logger.LogInformation("{Request} handled in {ElapsedMs}ms", name, stopwatch.ElapsedMilliseconds);
             return response;
         }
-        catch (DomainException ex)
+        // A permission or sign-in refusal is a refusal too, though not a DomainException. It fell
+        // through to the branch below and was logged as an error with a stack trace, once per
+        // refused request, which is the noise GlobalExceptionHandler takes care not to make.
+        catch (Exception ex) when (ex is DomainException or PermissionDeniedException or NotAuthenticatedException)
         {
             _logger.LogWarning("{Request} refused after {ElapsedMs}ms: {Reason}",
                 name, stopwatch.ElapsedMilliseconds, ex.Message);
