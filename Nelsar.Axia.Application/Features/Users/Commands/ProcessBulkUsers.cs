@@ -221,6 +221,10 @@ internal sealed class ProcessBulkUsersCommandHandler
 
         return new BulkOperationResponse<BulkUserResult>
         {
+            // Every row has been attempted by the time this returns. Left unset, a synchronous
+            // batch answered with the property's default, "pending", for work already done.
+            // A queued job's state is the worker's to set; it does not read this one.
+            State = BulkJobStateValue.Completed,
             Items = results,
             CompletedCount = results.Count(x => x.Status == BulkOperationStatus.Completed),
             FailedCount = results.Count(x => x.Status == BulkOperationStatus.Failed)

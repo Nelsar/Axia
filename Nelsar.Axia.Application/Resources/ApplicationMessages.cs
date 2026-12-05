@@ -61,6 +61,10 @@ public static class ApplicationMessages
     /// </summary>
     public static string BulkRowFailedUnexpectedly() => Get(nameof(BulkRowFailedUnexpectedly));
 
+    /// <summary>Said to the owner of a queued job refused when it came to run. It names no
+    /// permission, for the reason PermissionDenied does not.</summary>
+    public static string BulkJobNoLongerPermitted() => Get(nameof(BulkJobNoLongerPermitted));
+
     /// <summary>Names the base DN: it is configuration the caller has to work within, not a secret.</summary>
     public static string ParentOutsideBaseDn(string baseDn) => Format(nameof(ParentOutsideBaseDn), baseDn);
 
