@@ -109,7 +109,8 @@ Behaviour:
   `users.update`. Protected-target checks apply per row.
 - **Every row is audited**, under the submitter's name, including password resets.
 - **Queued jobs live in memory.** They are lost if the API restarts, and they are not shared
-  between instances. Job states: `pending`, `inprogress`, `completed`, `failed`.
+  between instances. Job states: `pending`, `inprogress`, `completed` (every row attempted —
+  `failedCount` says how many failed), `failed` (the job itself did not run to the end).
 - **Sizes.** A synchronous batch holds at most 100 rows, since the caller waits on it; a queued
   one at most 10,000, as many logins as one generator preview. Larger, or empty, is `400`.
 - **The queue holds 10 jobs** besides the one running. A full queue answers `503` with

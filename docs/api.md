@@ -160,6 +160,9 @@ Bulk response:
 }
 ```
 
+A job is `completed` once every row has been attempted, however the rows went; `failed` means the
+job itself did not run to the end, and `errorMessage` says so.
+
 Generator request: `{ pattern?, rawText?, regexPattern?, usernameTemplate?, transliterate, checkConflicts, maxItems }`.
 Response: `{ items: [...], count, details?: [{ value, exists }] }`. See
 [Features → Login generator](features.md#login-generator).
