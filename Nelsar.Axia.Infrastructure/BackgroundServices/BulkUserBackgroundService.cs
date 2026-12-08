@@ -1,7 +1,9 @@
 using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Hosting;
 using Microsoft.Extensions.Logging;
+using Nelsar.Axia.Application.Resources;
 using Nelsar.Axia.Application.Services;
+using Nelsar.Axia.Contracts.Exceptions;
 using Nelsar.Axia.Contracts.Modules;
 using Nelsar.Axia.Infrastructure.Identity;
 
@@ -70,6 +72,18 @@ internal class BulkUserBackgroundService : BackgroundService
                 job.State = BulkJobState.Completed;
                 job.ErrorMessage = response.ErrorMessage;
                 job.CompletedAt = DateTime.UtcNow;
+            }
+            catch (Exception ex) when (ex is PermissionDeniedException or NotAuthenticatedException)
+            {
+                // A refusal working as intended, not a fault. The batch is authorised again when
+                // it runs, as whoever queued it, and they no longer hold what its rows need — or
+                // their account is gone or disabled. This used to land in the catch below: an
+                // error with a stack trace in the log, and "failed unexpectedly" for the owner,
+                // who could not tell that nothing was wrong except their permissions.
+                job.ErrorMessage = ApplicationMessages.BulkJobNoLongerPermitted();
+                job.State = BulkJobState.Failed;
+                job.CompletedAt = DateTime.UtcNow;
+                _logger.LogWarning("Bulk job {JobId} was not run: {Reason}", job.Id, ex.Message);
             }
             catch (Exception ex)
             {

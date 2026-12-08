@@ -55,6 +55,9 @@
   <data name="UnexpectedError" xml:space="preserve">
     <value>Күтпеген қате орын алды. Кейінірек қайталап көріңіз.</value>
   </data>
+  <data name="PermissionDenied" xml:space="preserve">
+    <value>Сізде бұл операцияны орындауға рұқсат жоқ.</value>
+  </data>
   <data name="BulkRequestEmpty" xml:space="preserve">
     <value>Жаппай сұрауда кемінде бір элемент болуы тиіс.</value>
   </data>

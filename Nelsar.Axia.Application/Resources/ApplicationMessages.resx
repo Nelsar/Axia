@@ -323,6 +323,9 @@
     <value>This row could not be processed because of an unexpected error. The server log has the details.</value>
     <comment>A bulk row that failed for a reason not meant for the caller (a bug, a library's own error). Says nothing about the cause.</comment>
   </data>
+  <data name="BulkJobNoLongerPermitted" xml:space="preserve">
+    <value>This bulk job was not run: the account that queued it is no longer allowed to make these changes.</value>
+  </data>
   <data name="LoginNotAnActiveDirectoryName" xml:space="preserve">
     <value>The login — the part of the address before @ — cannot be an Active Directory account name: it may be at most 20 characters long, and may not contain " / \ [ ] : ; | = , + * ? &lt; &gt;.</value>
     <comment>Active Directory's sAMAccountName rules. Names no login: it would reach the log unmasked.</comment>

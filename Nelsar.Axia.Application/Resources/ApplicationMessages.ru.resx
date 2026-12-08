@@ -275,6 +275,9 @@
   <data name="BulkRowFailedUnexpectedly" xml:space="preserve">
     <value>Строку не удалось обработать из-за непредвиденной ошибки. Подробности — в журнале сервера.</value>
   </data>
+  <data name="BulkJobNoLongerPermitted" xml:space="preserve">
+    <value>Пакетная задача не выполнена: учётной записи, поставившей её в очередь, больше не разрешено вносить эти изменения.</value>
+  </data>
   <data name="LoginNotAnActiveDirectoryName" xml:space="preserve">
     <value>Логин — часть адреса до @ — не может быть именем учётной записи Active Directory: он должен быть не длиннее 20 символов и не содержать " / \ [ ] : ; | = , + * ? &lt; &gt;.</value>
   </data>

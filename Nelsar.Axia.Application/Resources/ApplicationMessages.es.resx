@@ -271,6 +271,9 @@
   <data name="BulkRowFailedUnexpectedly" xml:space="preserve">
     <value>No se pudo procesar esta fila debido a un error inesperado. Los detalles están en el registro del servidor.</value>
   </data>
+  <data name="BulkJobNoLongerPermitted" xml:space="preserve">
+    <value>Este trabajo masivo no se ejecutó: la cuenta que lo puso en cola ya no tiene permiso para hacer estos cambios.</value>
+  </data>
   <data name="LoginNotAnActiveDirectoryName" xml:space="preserve">
     <value>El inicio de sesión — la parte de la dirección antes de @ — no puede ser un nombre de cuenta de Active Directory: debe tener como máximo 20 caracteres y no contener " / \ [ ] : ; | = , + * ? &lt; &gt;.</value>
   </data>
