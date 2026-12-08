@@ -198,7 +198,7 @@ public class PermissionAuthorizationTests
         using var factory = FactoryForMemberOf("UserEditors");
         var client = SignedIn(factory, "editor-only@example.com");
 
-        var response = await client.SendAsync(new HttpRequestMessage(new HttpMethod(method), path)
+        using var request = new HttpRequestMessage(new HttpMethod(method), path)
         {
             Content = method == "POST" ? JsonContent.Create(new UserCreateRequest
             {
@@ -206,7 +206,8 @@ public class PermissionAuthorizationTests
                 Name = "New User",
                 Password = "Password123!"
             }) : null
-        });
+        };
+        var response = await client.SendAsync(request);
 
         Assert.Equal(HttpStatusCode.Forbidden, response.StatusCode);
         var body = await response.Content.ReadFromJsonAsync<Dictionary<string, string>>();
