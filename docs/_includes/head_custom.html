@@ -1,11 +1,11 @@
-{% if page.lang %}
+{% if page.lang and page.dir %}
 <script>
   document.documentElement.lang = {{ page.lang | jsonify }};
-</script>
-{% endif %}
-{% if page.dir %}
-<script>
   document.documentElement.dir = {{ page.dir | jsonify }};
+</script>
+{% elsif page.lang %}
+<script>
+  document.documentElement.lang = {{ page.lang | jsonify }};
 </script>
 {% endif %}
 {% unless page.url == '/404.html' or page.url contains '/search' %}
@@ -25,6 +25,100 @@
   {% for l in seo_langs %}
   <link rel="alternate" hreflang="{{ l }}" href="{{ site.url | append: site.baseurl | append: '/' | append: l | append: base_path }}">
   {% endfor %}
+
+  {% assign page_lang = page.lang | default: site.lang | default: "en" %}
+  {% assign canonical_url = site.url | append: site.baseurl | append: page.url %}
+  {% if base_path == "/" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareApplication",
+    "name": "Nelsar.Axia",
+    "applicationCategory": "DeveloperApplication",
+    "applicationSubCategory": "Directory Management",
+    "operatingSystem": "Linux, Windows, macOS, Docker",
+    "softwareVersion": "0.3.0",
+    "license": "https://www.apache.org/licenses/LICENSE-2.0",
+    "url": {{ canonical_url | jsonify }},
+    "codeRepository": "https://github.com/Nelsar/Axia",
+    "inLanguage": {{ page_lang | jsonify }},
+    "description": {{ page.description | default: site.description | strip_newlines | jsonify }},
+    "offers": {
+      "@type": "Offer",
+      "price": "0",
+      "priceCurrency": "USD"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "Nelsar",
+      "url": "https://github.com/Nelsar"
+    }
+  }
+  </script>
+  {% else %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "TechArticle",
+    "headline": {{ page.title | default: site.title | jsonify }},
+    "description": {{ page.description | default: site.description | strip_newlines | jsonify }},
+    "url": {{ canonical_url | jsonify }},
+    "inLanguage": {{ page_lang | jsonify }},
+    "isPartOf": {
+      "@type": "WebSite",
+      "name": "Nelsar.Axia",
+      "url": "https://nelsar.github.io/Axia/"
+    },
+    "author": {
+      "@type": "Organization",
+      "name": "Nelsar",
+      "url": "https://github.com/Nelsar"
+    }
+  }
+  </script>
+  {% endif %}
+  {% if base_path == "/troubleshooting/" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "FAQPage",
+    "mainEntity": [
+      {
+        "@type": "Question",
+        "name": "Why does the Nelsar.Axia API fail to start with Ldap:Security is Ldaps and Ldap:Port is 389?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "LDAPS requires port 636 by default. Either set Ldap:Port to 636 for LDAPS, switch to Security: StartTls on port 389, or use Security: None for plain LDAP in local lab environments."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Can I use ProviderType=ActiveDirectory on Linux or macOS?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No. ProviderType=ActiveDirectory requires Windows. On Linux or macOS, use StandardLdap, which works against Active Directory as well as OpenLDAP and Samba AD."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why do LDAP directory listings stop at exactly 1,000 entries with isComplete: false?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "Either the LDAP client library default size limit of 1000 is being applied to the paged search (update to a build with PagedSearchConstraints in StandardLdapProvider), or the directory server enforces a size limit for the bind account (raise olcLimits size.prtotal in OpenLDAP or MaxPageSize/MaxResultSetSize in AD, or lower UserSearchPageSize)."
+        }
+      },
+      {
+        "@type": "Question",
+        "name": "Why does a user sign in only with the User role instead of Admin or Operator?",
+        "acceptedAnswer": {
+          "@type": "Answer",
+          "text": "No role mapping matched the account's direct group memberships. Role mappings do not follow nested groups, so verify the mapping DN matches a group the account is directly a member of and check the groups field via GET /api/v1/users/{id}."
+        }
+      }
+    ]
+  }
+  </script>
+  {% endif %}
 {% endunless %}
 {% if page.dir == "rtl" %}
 <style>
