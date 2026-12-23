@@ -49,4 +49,14 @@ internal static class PagingRules
         this IRuleBuilder<TRequest, int> rule) =>
         rule.InclusiveBetween(MinimumPageSize, MaximumPageSize)
             .WithMessage(_ => ApplicationMessages.PageSizeOutOfRange(MinimumPageSize, MaximumPageSize));
+
+    /// <summary>
+    /// A token the API did not issue is refused, not read as the first page. Reading it as the
+    /// first page answered with hasMore and a token for the second, so a client that mangled the
+    /// token on the way back looped over the first pages forever and never saw an error.
+    /// </summary>
+    public static IRuleBuilderOptions<TRequest, string?> PageToken<TRequest>(
+        this IRuleBuilder<TRequest, string?> rule) =>
+        rule.Must(OffsetPageToken.IsValid)
+            .WithMessage(_ => ApplicationMessages.PageTokenInvalid());
 }

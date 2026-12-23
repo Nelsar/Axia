@@ -24,6 +24,10 @@ public static class BulkJobStateValue
     /// and changing it now would be the very break this class exists to prevent.</summary>
     public const string InProgress = "inprogress";
 
+    /// <summary>Every row was attempted; <c>failedCount</c> and each item's status say how
+    /// they went.</summary>
     public const string Completed = "completed";
+
+    /// <summary>The job did not run to the end; <c>errorMessage</c> says so.</summary>
     public const string Failed = "failed";
 }

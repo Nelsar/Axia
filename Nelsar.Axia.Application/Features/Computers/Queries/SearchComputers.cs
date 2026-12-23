@@ -20,7 +20,11 @@ internal sealed record SearchComputersQuery(string? Filter, int PageSize, string
 
 internal sealed class SearchComputersQueryValidator : AbstractValidator<SearchComputersQuery>
 {
-    public SearchComputersQueryValidator() => RuleFor(q => q.PageSize).PageSize();
+    public SearchComputersQueryValidator()
+    {
+        RuleFor(q => q.PageSize).PageSize();
+        RuleFor(q => q.PageToken).PageToken();
+    }
 }
 
 internal sealed class SearchComputersQueryHandler : IRequestHandler<SearchComputersQuery, PagedResponse<ComputerDto>>

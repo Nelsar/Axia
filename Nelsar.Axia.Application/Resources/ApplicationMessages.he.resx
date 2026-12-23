@@ -181,6 +181,9 @@
   <data name="PageSizeOutOfRange" xml:space="preserve">
     <value>גודל העמוד חייב להיות בין {0} ל-{1}.</value>
   </data>
+  <data name="PageTokenInvalid" xml:space="preserve">
+    <value>אסימון העמוד אינו תקין. שלחו ללא שינוי את ה-pageToken שהוחזר עם העמוד הקודם, או השמיטו אותו כדי להתחיל מהעמוד הראשון.</value>
+  </data>
   <data name="GeneratedItemLimitOutOfRange" xml:space="preserve">
     <value>מספר הפריטים ליצירה חייב להיות בין {0} ל-{1}.</value>
   </data>

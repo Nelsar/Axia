@@ -181,6 +181,9 @@
   <data name="PageSizeOutOfRange" xml:space="preserve">
     <value>La taille de page doit être comprise entre {0} et {1}.</value>
   </data>
+  <data name="PageTokenInvalid" xml:space="preserve">
+    <value>Le jeton de page n’est pas valide. Renvoyez tel quel le pageToken reçu avec la page précédente, ou omettez-le pour commencer à la première page.</value>
+  </data>
   <data name="GeneratedItemLimitOutOfRange" xml:space="preserve">
     <value>Le nombre d’éléments à générer doit être compris entre {0} et {1}.</value>
   </data>

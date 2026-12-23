@@ -14,6 +14,27 @@ How a release is cut is in [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
 - A Chocolatey package, `nelsar-axia`, in `deploy/chocolatey`: it installs the x64 MSI of its
   version, checked against its SHA-256, with the MSI's properties as package parameters. See
   [Windows installer → Through Chocolatey](docs/installation-windows.md#through-chocolatey).
+- winget manifests for `Nelsar.Axia`, in `deploy/winget`, for x64 and arm64. See
+  [Windows installer → Through winget](docs/installation-windows.md#through-winget).
+
+### Changed
+
+- The dashboard counts groups and organizational units past the first page: up to 1,000 the number
+  is the total, where beyond 200 it used to read "showing the first 200". The API enumerates the
+  directory again for every page, so the count stops at five pages and says so.
+
+### Fixed
+
+- Listings of users, groups, organizational units and computers read the whole directory. Every
+  search asked the directory for at most 1,000 entries, which applies to a paged search as a whole,
+  so past the thousandth entry users and computers were missing, the users screen said the
+  directory was not read in full, and a newly created account could not be found to edit or
+  delete.
+- A queued bulk job whose rows were all attempted is `completed`, as documented, even when some
+  rows failed; `failed` is kept for a job that did not run to the end. One failed row used to make
+  the whole job `failed`.
+- A `pageToken` the API did not issue is refused with `400`. It was read as the first page, so a
+  client that mangled the token re-read the first pages forever without an error.
 
 ## [0.3.0] - 2026-10-23
 

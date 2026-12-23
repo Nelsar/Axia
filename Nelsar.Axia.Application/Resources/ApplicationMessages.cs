@@ -74,6 +74,8 @@ public static class ApplicationMessages
     public static string PageSizeOutOfRange(int minimum, int maximum) =>
         Format(nameof(PageSizeOutOfRange), minimum, maximum);
 
+    public static string PageTokenInvalid() => Get(nameof(PageTokenInvalid));
+
     public static string GeneratedItemLimitOutOfRange(int minimum, int maximum) =>
         Format(nameof(GeneratedItemLimitOutOfRange), minimum, maximum);
 

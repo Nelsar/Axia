@@ -181,6 +181,9 @@
   <data name="PageSizeOutOfRange" xml:space="preserve">
     <value>El tamaño de página debe estar entre {0} y {1}.</value>
   </data>
+  <data name="PageTokenInvalid" xml:space="preserve">
+    <value>El token de página no es válido. Envíe sin cambios el pageToken devuelto con la página anterior, u omítalo para empezar por la primera página.</value>
+  </data>
   <data name="GeneratedItemLimitOutOfRange" xml:space="preserve">
     <value>El número de elementos a generar debe estar entre {0} y {1}.</value>
   </data>

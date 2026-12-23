@@ -138,7 +138,7 @@ The point is to exercise the application, not to emulate AD. Things that behave 
   `unicodePwd`.
 - **No `objectGUID` / `objectSid`**, no `whenCreated`, no Global Catalog.
 - **Size limits do not apply**: the API binds as the database's root DN, which OpenLDAP exempts
-  from limits.
+  from its own limits, and the API asks for none of its own.
 
 ## Regenerating the data
 

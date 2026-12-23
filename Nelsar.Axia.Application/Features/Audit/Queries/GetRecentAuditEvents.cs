@@ -25,7 +25,11 @@ internal sealed record GetRecentAuditEventsQuery(int PageSize, string? PageToken
 
 internal sealed class GetRecentAuditEventsQueryValidator : AbstractValidator<GetRecentAuditEventsQuery>
 {
-    public GetRecentAuditEventsQueryValidator() => RuleFor(q => q.PageSize).PageSize();
+    public GetRecentAuditEventsQueryValidator()
+    {
+        RuleFor(q => q.PageSize).PageSize();
+        RuleFor(q => q.PageToken).PageToken();
+    }
 }
 
 internal sealed class GetRecentAuditEventsQueryHandler

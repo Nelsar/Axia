@@ -7,7 +7,13 @@ public enum BulkJobState
 {
     Pending,
     InProgress,
+
+    /// <summary>Every row was attempted. Rows can still have failed: see the failed count and
+    /// each row's own status.</summary>
     Completed,
+
+    /// <summary>The job itself did not run to the end — its directory was unusable, or the
+    /// worker failed — so its rows' results are not the whole story.</summary>
     Failed
 }
 

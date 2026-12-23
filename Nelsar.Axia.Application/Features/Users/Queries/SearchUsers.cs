@@ -29,7 +29,11 @@ internal sealed record SearchUsersQuery(string? Filter, int PageSize, string? Pa
 
 internal sealed class SearchUsersQueryValidator : AbstractValidator<SearchUsersQuery>
 {
-    public SearchUsersQueryValidator() => RuleFor(q => q.PageSize).PageSize();
+    public SearchUsersQueryValidator()
+    {
+        RuleFor(q => q.PageSize).PageSize();
+        RuleFor(q => q.PageToken).PageToken();
+    }
 }
 
 internal sealed class SearchUsersQueryHandler : IRequestHandler<SearchUsersQuery, PagedResponse<UserDto>>

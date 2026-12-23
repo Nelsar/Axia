@@ -181,6 +181,9 @@
   <data name="PageSizeOutOfRange" xml:space="preserve">
     <value>يجب أن يكون حجم الصفحة بين {0} و{1}.</value>
   </data>
+  <data name="PageTokenInvalid" xml:space="preserve">
+    <value>رمز الصفحة غير صالح. أرسل قيمة pageToken التي أُعيدت مع الصفحة السابقة دون تغيير، أو احذفها للبدء من الصفحة الأولى.</value>
+  </data>
   <data name="GeneratedItemLimitOutOfRange" xml:space="preserve">
     <value>يجب أن يكون عدد العناصر المراد توليدها بين {0} و{1}.</value>
   </data>
