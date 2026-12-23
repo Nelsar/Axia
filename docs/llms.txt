@@ -1,0 +1,55 @@
+# Nelsar.Axia
+
+> Self-hosted open-source web console and REST API for managing Active Directory, Samba AD, OpenLDAP, and other LDAP directories from a browser.
+
+Built on .NET 10 (ASP.NET Core) with a React/TypeScript console, role-based access control mapped from directory groups, an audit log, bulk user provisioning with a transliterating login pattern generator, multi-directory support (LDAPS/StartTLS with failover), and 9 interface languages (including RTL Arabic and Hebrew). Licensed under Apache 2.0.
+
+- Full single-file documentation for LLMs: [llms-full.txt](https://nelsar.github.io/Axia/llms-full.txt)
+
+## Documentation
+
+- [Home](https://nelsar.github.io/Axia/): Overview, comparison with ADUC/RSAT and phpLDAPadmin, and 5-minute Docker quick start.
+- [Documentation index](https://nelsar.github.io/Axia/documentation/): Reading paths and guide summary.
+- [Overview](https://nelsar.github.io/Axia/overview/): Architecture (API, Console, Directory, Database) and core concepts (directories, sessions, roles, permissions, entry IDs).
+- [Installation](https://nelsar.github.io/Axia/installation/): Requirements and three setup paths (Docker quick start, from source, local test directory).
+- [Windows installer](https://nelsar.github.io/Axia/installation-windows/): MSI Windows service installation without Docker, unattended installs, upgrades, and Intune/SCCM/GPO deployment.
+- [Local test directory](https://nelsar.github.io/Axia/local-directory/): Development OpenLDAP (`deploy/dev`) shaped like an AD domain (~1,500 accounts, ~2,000 computers, ~110 groups).
+- [Production deployment](https://nelsar.github.io/Axia/production/): Container image, secrets, reverse proxy and TLS, bind account permissions, persistence, upgrades, and checklist.
+- [Configuration reference](https://nelsar.github.io/Axia/configuration/): Every setting, its default, and startup validation rules.
+- [Directories](https://nelsar.github.io/Axia/directories/): Active Directory and OpenLDAP, LDAPS/StartTLS, multiple directories in one instance, failover, and read/written attributes.
+- [Access control](https://nelsar.github.io/Axia/access-control/): Roles, permission catalogue, group-to-role mappings, and protected accounts/groups.
+- [Features](https://nelsar.github.io/Axia/features/): Users, bulk operations, login pattern generator, groups, organizational units, computers, audit log, rate limits, and console UI.
+- [REST API](https://nelsar.github.io/Axia/api/): Authentication, headers (`X-LDAP-Provider-Id`), paging, error format, and all endpoints.
+- [Operations](https://nelsar.github.io/Axia/operations/): Logging, database and EF Core migrations (PostgreSQL/SQLite), caches, and backups.
+- [Troubleshooting](https://nelsar.github.io/Axia/troubleshooting/): Startup refusals, sign-in failures, TLS errors, 1,000-entry paging limits, and common fixes.
+- [Development](https://nelsar.github.io/Axia/development/): Codebase architecture, building, testing, and enforced conventions.
+
+## Blog
+
+- [Blog index](https://nelsar.github.io/Axia/blog/): Notes on running Active Directory, Samba AD, and OpenLDAP.
+- [How to let helpdesk reset Active Directory passwords without RSAT](https://nelsar.github.io/Axia/blog/helpdesk-reset-ad-password-without-rsat/): Four delegation approaches and the key security rule.
+- [A web interface for OpenLDAP: the options compared](https://nelsar.github.io/Axia/blog/openldap-web-interface-options/): phpLDAPadmin, LAM, and service-account tools compared.
+- [Managing Samba AD from the browser](https://nelsar.github.io/Axia/blog/manage-samba-ad-from-the-browser/): Web options and three Samba AD specifics including SDProp/adminCount.
+- [Setting an Active Directory password over LDAP: unicodePwd vs userPassword](https://nelsar.github.io/Axia/blog/set-ad-password-over-ldap-unicodepwd/): Why userPassword fails silently and how unicodePwd works over TLS.
+- [Why memberOf is empty in OpenLDAP, and how to fix it](https://nelsar.github.io/Axia/blog/openldap-memberof-empty/): The memberof overlay, edge cases, and reverse group search.
+- [The LDAP pass-back attack, and how to defend a web console](https://nelsar.github.io/Axia/blog/ldap-pass-back-attack/): How stored bind credentials are stolen and how to prevent it.
+- [adminCount and SDProp: why your newly promoted admin isn't protected](https://nelsar.github.io/Axia/blog/admincount-sdprop-admin-not-protected/): Why adminCount misleads and how to resolve protected groups by SID.
+- [LDAP authentication done right: the traps people hit](https://nelsar.github.io/Axia/blog/ldap-authentication-done-right/): Search-then-bind, empty-password bypass, TLS, group authorization, and OIDC.
+
+## Translations
+
+- [Русский (ru)](https://nelsar.github.io/Axia/ru/)
+- [Қазақша (kk)](https://nelsar.github.io/Axia/kk/)
+- [中文 (zh)](https://nelsar.github.io/Axia/zh/)
+- [Deutsch (de)](https://nelsar.github.io/Axia/de/)
+- [Español (es)](https://nelsar.github.io/Axia/es/)
+- [Français (fr)](https://nelsar.github.io/Axia/fr/)
+- [العربية (ar)](https://nelsar.github.io/Axia/ar/)
+- [עברית (he)](https://nelsar.github.io/Axia/he/)
+
+## Repository
+
+- [GitHub Repository](https://github.com/Nelsar/Axia)
+- [SECURITY.md](https://github.com/Nelsar/Axia/blob/main/SECURITY.md)
+- [CONTRIBUTING.md](https://github.com/Nelsar/Axia/blob/main/CONTRIBUTING.md)
+- [ROADMAP.md](https://github.com/Nelsar/Axia/blob/main/ROADMAP.md)
