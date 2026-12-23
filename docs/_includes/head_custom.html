@@ -1,9 +1,11 @@
-{% if page.lang %}
+{% if page.lang and page.dir %}
 <script>
   document.documentElement.lang = {{ page.lang | jsonify }};
-  {% if page.dir %}
   document.documentElement.dir = {{ page.dir | jsonify }};
-  {% endif %}
+</script>
+{% elsif page.lang %}
+<script>
+  document.documentElement.lang = {{ page.lang | jsonify }};
 </script>
 {% endif %}
 {% unless page.url == '/404.html' or page.url contains '/search' %}
