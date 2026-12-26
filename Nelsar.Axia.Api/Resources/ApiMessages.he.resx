@@ -55,6 +55,9 @@
   <data name="UnexpectedError" xml:space="preserve">
     <value>אירעה שגיאה בלתי צפויה. נסה שוב מאוחר יותר.</value>
   </data>
+  <data name="PermissionDenied" xml:space="preserve">
+    <value>אינך מורשה לבצע פעולה זו.</value>
+  </data>
   <data name="BulkRequestEmpty" xml:space="preserve">
     <value>בקשה מרובה חייבת להכיל פריט אחד לפחות.</value>
   </data>

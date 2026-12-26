@@ -35,6 +35,15 @@ How a release is cut is in [CONTRIBUTING.md](CONTRIBUTING.md#releasing).
   the whole job `failed`.
 - A `pageToken` the API did not issue is refused with `400`. It was read as the first page, so a
   client that mangled the token re-read the first pages forever without an error.
+- A queued bulk job refused when it comes to run, because the account that queued it has since
+  lost the permission or been disabled, says so in `errorMessage`. It said the job had failed
+  unexpectedly, and logged an error with a stack trace for what is a refusal working as intended.
+- A synchronous bulk batch answers with `"state": "completed"`. It said `"pending"` for a batch
+  already done.
+- A `403` from an endpoint's permission check carries a `message`, like every other error. It had
+  an empty body.
+- A refused bulk row is logged with its reason and without a stack trace. A batch of mistyped
+  addresses wrote one stack trace per row; a directory outage still logs its exception.
 
 ## [0.3.0] - 2026-10-23
 

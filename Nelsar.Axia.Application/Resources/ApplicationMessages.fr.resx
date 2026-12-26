@@ -271,6 +271,9 @@
   <data name="BulkRowFailedUnexpectedly" xml:space="preserve">
     <value>Cette ligne n’a pas pu être traitée en raison d’une erreur inattendue. Les détails figurent dans le journal du serveur.</value>
   </data>
+  <data name="BulkJobNoLongerPermitted" xml:space="preserve">
+    <value>Ce traitement par lot n’a pas été exécuté : le compte qui l’a mis en file d’attente n’est plus autorisé à effectuer ces modifications.</value>
+  </data>
   <data name="LoginNotAnActiveDirectoryName" xml:space="preserve">
     <value>L’identifiant — la partie de l’adresse avant @ — ne peut pas être un nom de compte Active Directory : 20 caractères au plus, et aucun de " / \ [ ] : ; | = , + * ? &lt; &gt;.</value>
   </data>

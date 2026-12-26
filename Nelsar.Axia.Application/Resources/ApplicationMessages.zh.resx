@@ -271,6 +271,9 @@
   <data name="BulkRowFailedUnexpectedly" xml:space="preserve">
     <value>由于意外错误，无法处理此行。详细信息请查看服务器日志。</value>
   </data>
+  <data name="BulkJobNoLongerPermitted" xml:space="preserve">
+    <value>此批量任务未运行：将其加入队列的帐户已无权进行这些更改。</value>
+  </data>
   <data name="LoginNotAnActiveDirectoryName" xml:space="preserve">
     <value>登录名（地址中 @ 之前的部分）不能作为 Active Directory 帐户名：最多 20 个字符，且不能包含 " / \ [ ] : ; | = , + * ? &lt; &gt;。</value>
   </data>

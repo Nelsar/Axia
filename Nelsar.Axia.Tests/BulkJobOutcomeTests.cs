@@ -1,11 +1,20 @@
+using System.Collections.Concurrent;
+using MediatR;
 using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Logging.Abstractions;
+using Microsoft.Extensions.Logging;
 using Moq;
+using Nelsar.Axia.Application;
+using Nelsar.Axia.Application.Features.Users.Commands;
+using Nelsar.Axia.Application.Interfaces;
+using Nelsar.Axia.Application.Resources;
 using Nelsar.Axia.Application.Services;
+using Nelsar.Axia.Contracts.Abstractions;
 using Nelsar.Axia.Contracts.Common;
+using Nelsar.Axia.Contracts.Exceptions;
 using Nelsar.Axia.Contracts.Modules;
 using Nelsar.Axia.Contracts.Requests;
 using Nelsar.Axia.Contracts.Responses;
+using Nelsar.Axia.Domain.Authorization;
 using Nelsar.Axia.Infrastructure.BackgroundServices;
 using Nelsar.Axia.Infrastructure.Identity;
 
@@ -29,7 +38,7 @@ public class BulkJobOutcomeTests
     ];
 
     /// <summary>Runs one job through the real worker, with the users module answering as given.</summary>
-    private static async Task<BulkUserJob> Run(Action<Mock<IUsersModule>> setup)
+    private static async Task<BulkUserJob> Run(Action<Mock<IUsersModule>> setup, ListLogger? log = null)
     {
         var services = new ServiceCollection();
         services.AddScoped<LdapProviderScope>();
@@ -45,7 +54,7 @@ public class BulkJobOutcomeTests
         var worker = new BulkUserBackgroundService(
             queue,
             services.BuildServiceProvider().GetRequiredService<IServiceScopeFactory>(),
-            NullLogger<BulkUserBackgroundService>.Instance);
+            log ?? new ListLogger());
 
         var job = new BulkUserJob { Requests = [.. ThreeRows], RequestedBy = "admin@example.org" };
 
@@ -118,5 +127,66 @@ public class BulkJobOutcomeTests
 
         // The real exception stays in the server log; clients get the generic text.
         Assert.DoesNotContain("directory is gone", job.ErrorMessage);
+    }
+
+    [Theory]
+    [MemberData(nameof(RefusalsWhenTheJobRuns))]
+    public async Task AJobItsOwnerMayNoLongerRun_SaysSo(Exception refusal)
+    {
+        // The batch is authorised again when it runs, as whoever queued it. Losing a permission in
+        // the meantime, or the account itself, is a refusal working as intended; it used to be
+        // reported as an unexpected failure, with an error and a stack trace in the log.
+        var log = new ListLogger();
+        var job = await Run(users => users
+            .Setup(x => x.ProcessQueuedBulkAsync(It.IsAny<IEnumerable<BulkUserRequest>?>(), It.IsAny<CancellationToken>()))
+            .ThrowsAsync(refusal), log);
+
+        Assert.Equal(BulkJobState.Failed, job.State);
+        Assert.Equal(ApplicationMessages.BulkJobNoLongerPermitted(), job.ErrorMessage);
+        var entry = Assert.Single(log.Entries);
+        Assert.Equal(LogLevel.Warning, entry.Level);
+        Assert.Null(entry.Exception);
+    }
+
+    public static TheoryData<Exception> RefusalsWhenTheJobRuns() =>
+    [
+        new PermissionDeniedException(ApplicationMessages.PermissionDenied()),
+        new NotAuthenticatedException(ApplicationMessages.AuthenticationRequired()),
+    ];
+
+    [Fact]
+    public async Task ABatchProcessedWhileTheCallerWaits_IsCompletedWhenItReturns()
+    {
+        // The 207 answered "pending", the property's default, for a batch already done.
+        var services = new ServiceCollection();
+        services.AddLogging();
+        services.AddApplicationLayer();
+        services.AddSingleton(new Mock<ILdapService>().Object);
+        services.AddSingleton(new Mock<IBulkJobQueue>().Object);
+        services.AddSingleton(new Mock<IBulkJobStore>().Object);
+        services.AddSingleton(new Mock<Nelsar.Axia.Domain.Repositories.IUserLookupRepository>().Object);
+        services.AddSingleton<ICurrentUser>(new TestCurrentUser("admin@example.org"));
+        services.AddSingleton<IPermissionResolver>(new FixedPermissionResolver([.. Permissions.All]));
+        services.WithAuditTrail();
+        var sender = services.BuildServiceProvider().CreateScope().ServiceProvider.GetRequiredService<ISender>();
+
+        var response = await sender.Send(new ProcessBulkUsersCommand(ThreeRows));
+
+        Assert.Equal(BulkJobStateValue.Completed, response.State);
+    }
+
+    /// <summary>The worker's log, line by line, with each line's level and exception.</summary>
+    private sealed class ListLogger : ILogger<BulkUserBackgroundService>
+    {
+        private readonly ConcurrentQueue<(LogLevel Level, Exception? Exception)> _entries = new();
+
+        public IReadOnlyList<(LogLevel Level, Exception? Exception)> Entries => [.. _entries];
+
+        public IDisposable? BeginScope<TState>(TState state) where TState : notnull => null;
+
+        public bool IsEnabled(LogLevel logLevel) => true;
+
+        public void Log<TState>(LogLevel logLevel, EventId eventId, TState state, Exception? exception,
+            Func<TState, Exception?, string> formatter) => _entries.Enqueue((logLevel, exception));
     }
 }

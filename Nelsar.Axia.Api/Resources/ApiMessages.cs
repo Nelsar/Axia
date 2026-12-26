@@ -19,6 +19,13 @@ public static class ApiMessages
 
     public static string UnexpectedError() => Get(nameof(UnexpectedError));
 
+    /// <summary>
+    /// The body of a 403 from an endpoint's own permission check. Worded as the use cases' own
+    /// refusal is, so a client sees one reason whichever check said no — and like that one it
+    /// names no permission: which ones exist is not the caller's to learn from a refusal.
+    /// </summary>
+    public static string PermissionDenied() => Get(nameof(PermissionDenied));
+
     public static string BulkRequestEmpty() => Get(nameof(BulkRequestEmpty));
 
     public static string PatternRequired() => Get(nameof(PatternRequired));

@@ -1,6 +1,7 @@
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Authorization.Policy;
 using Microsoft.AspNetCore.Mvc.Controllers;
+using Nelsar.Axia.Api.Resources;
 using Nelsar.Axia.Contracts.Modules;
 
 namespace Nelsar.Axia.Api.Authorization;
@@ -47,6 +48,12 @@ internal sealed class AuditingAuthorizationResultHandler : IAuthorizationMiddlew
         }
 
         await _default.HandleAsync(next, context, policy, authorizeResult);
+
+        // The framework answers a refusal with a bare 403. Everything refused further in —
+        // a use case's own check, a protected account — says why in { message }, so a client
+        // reading the body for the reason got nothing for the commonest refusal of all.
+        if (authorizeResult.Forbidden && !context.Response.HasStarted)
+            await context.Response.WriteAsJsonAsync(new { message = ApiMessages.PermissionDenied() }, context.RequestAborted);
     }
 
     private static bool IsChange(string method) =>

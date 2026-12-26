@@ -55,6 +55,9 @@
   <data name="UnexpectedError" xml:space="preserve">
     <value>Se produjo un error inesperado. Inténtelo de nuevo más tarde.</value>
   </data>
+  <data name="PermissionDenied" xml:space="preserve">
+    <value>No tiene permiso para realizar esta operación.</value>
+  </data>
   <data name="BulkRequestEmpty" xml:space="preserve">
     <value>Una solicitud masiva debe contener al menos un elemento.</value>
   </data>

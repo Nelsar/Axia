@@ -106,7 +106,9 @@ Behaviour:
   are `completed` or `failed` per row.
 - **Permission is checked per batch** at submission (and again when a queued job runs, as the
   person who queued it): a batch containing create rows needs `users.create`, update rows
-  `users.update`. Protected-target checks apply per row.
+  `users.update`. A job refused when it comes to run is `failed`, and its `errorMessage` says the
+  account that queued it is no longer allowed to make the changes. Protected-target checks apply
+  per row.
 - **Every row is audited**, under the submitter's name, including password resets.
 - **Queued jobs live in memory.** They are lost if the API restarts, and they are not shared
   between instances. Job states: `pending`, `inprogress`, `completed` (every row attempted —
