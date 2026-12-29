@@ -1,0 +1,21 @@
+{
+  "id": "sample.dashboard-motd",
+  "name": "System Announcements",
+  "version": "1.0.0",
+  "minAxiaVersion": "0.3.0",
+  "author": "Nelsar.Axia Examples",
+  "description": "Frontend-only module adding an announcements page without any backend DLL.",
+  "frontend": {
+    "entry": "frontend/index.js",
+    "styles": []
+  },
+  "permissions": [
+    "mod.sample.dashboard-motd.read"
+  ],
+  "capabilities": [],
+  "ui": {
+    "routes": ["/announcements"],
+    "pageOverrides": [],
+    "slots": []
+  }
+}

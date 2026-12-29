@@ -10,6 +10,7 @@ import type {
   ComputerUpdateRequest,
   GroupDto,
   GroupWriteRequest,
+  InstalledPluginDto,
   OrgUnitWriteRequest,
   OrganizationalUnitDto,
   PagedResponse,
@@ -23,6 +24,7 @@ import type {
   RoleMappingWriteRequest,
   RolePermissionsDto,
   RolesOverviewDto,
+  RuntimePluginDto,
   SelectableProviderDto,
   UserAttributesDto,
   UserCreateRequest,
@@ -204,5 +206,23 @@ export const api = {
   audit: {
     getRecent: (pageSize = DEFAULT_PAGE_SIZE, pageToken?: string): Promise<PagedResponse<AuditEventDto>> =>
       request<PagedResponse<AuditEventDto>>(`/api/v1/audit-events${qs({ pageSize, pageToken })}`),
+  },
+
+  plugins: {
+    runtimeManifest: (): Promise<RuntimePluginDto[]> =>
+      request<RuntimePluginDto[]>("/api/v1/plugins/runtime-manifest"),
+    list: (): Promise<InstalledPluginDto[]> =>
+      request<InstalledPluginDto[]>("/api/v1/plugins"),
+    install: (file: File): Promise<InstalledPluginDto> => {
+      const form = new FormData();
+      form.append("package", file);
+      return request<InstalledPluginDto>("/api/v1/plugins/install", { method: "POST", body: form });
+    },
+    enable: (pluginId: string): Promise<InstalledPluginDto> =>
+      request<InstalledPluginDto>(`/api/v1/plugins/${encodeURIComponent(pluginId)}/enable`, { method: "POST" }),
+    disable: (pluginId: string): Promise<InstalledPluginDto> =>
+      request<InstalledPluginDto>(`/api/v1/plugins/${encodeURIComponent(pluginId)}/disable`, { method: "POST" }),
+    uninstall: (pluginId: string): Promise<void> =>
+      requestNoContent(`/api/v1/plugins/${encodeURIComponent(pluginId)}`, { method: "DELETE" }),
   },
 } as const;

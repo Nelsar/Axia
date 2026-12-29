@@ -4,7 +4,9 @@ using Nelsar.Axia.Application.Common.Auditing;
 using Nelsar.Axia.Application.Common.Authorization;
 using Nelsar.Axia.Application.Common;
 using Nelsar.Axia.Application.Interfaces;
+using Nelsar.Axia.Application.Plugins;
 using Nelsar.Axia.Contracts.Common;
+using Nelsar.Axia.PluginSdk;
 using Nelsar.Axia.Domain.Authorization;
 using Nelsar.Axia.Domain.Events;
 using Nelsar.Axia.Domain.ValueObjects;
@@ -12,7 +14,12 @@ using Nelsar.Axia.Domain.ValueObjects;
 namespace Nelsar.Axia.Application.Features.Users.Commands;
 
 /// <summary>Null when there is no such account.</summary>
-internal sealed record UpdateUserCommand(Guid Id, string Name, string? Email, string? Password) : IRequest<UserDto?>, IRequirePermission, IAuditedCommand
+internal sealed record UpdateUserCommand(
+    Guid Id,
+    string Name,
+    string? Email,
+    string? Password,
+    IReadOnlyDictionary<string, string?>? ExtraAttributes = null) : IRequest<UserDto?>, IRequirePermission, IAuditedCommand
 {
     /// <inheritdoc />
     public string RequiredPermission => Permissions.UsersUpdate;
@@ -38,17 +45,20 @@ internal sealed class UpdateUserCommandHandler : IRequestHandler<UpdateUserComma
     private readonly IDomainEventPublisher _events;
     private readonly UserDirectory _directory;
     private readonly PrivilegeGuard _privilegeGuard;
+    private readonly IPluginHookRegistry? _hooks;
 
     public UpdateUserCommandHandler(
         ILdapService ldapService,
         IDomainEventPublisher events,
         UserDirectory directory,
-        PrivilegeGuard privilegeGuard)
+        PrivilegeGuard privilegeGuard,
+        IPluginHookRegistry? hooks = null)
     {
         _ldapService = ldapService;
         _events = events;
         _directory = directory;
         _privilegeGuard = privilegeGuard;
+        _hooks = hooks;
     }
 
     public async Task<UserDto?> Handle(UpdateUserCommand request, CancellationToken cancellationToken)
@@ -68,6 +78,21 @@ internal sealed class UpdateUserCommandHandler : IRequestHandler<UpdateUserComma
 
         if (newEmail != null && !string.Equals(newEmail, user.Email, StringComparison.OrdinalIgnoreCase))
             await _directory.EnsureAddressIsFreeAsync(newEmail, user.Dn);
+
+        var activeHooks = _hooks?.GetUserMutationHooks() ?? [];
+        var extra = request.ExtraAttributes ?? new Dictionary<string, string?>();
+        if (activeHooks.Count > 0)
+        {
+            var beforeCtx = new UserUpdateHookContext
+            {
+                UserId = request.Id,
+                Name = request.Name,
+                Email = newEmail,
+                ExtraAttributes = extra
+            };
+            foreach (var hook in activeHooks)
+                await hook.OnBeforeUpdateAsync(beforeCtx, cancellationToken);
+        }
 
         // By DN: the entry just checked is the entry changed. The address would be searched for
         // again, and could find a different entry that shares it.
@@ -102,6 +127,18 @@ internal sealed class UpdateUserCommandHandler : IRequestHandler<UpdateUserComma
 
         await _directory.RememberAsync(updated);
         await _events.PublishAsync(new UserUpdated(updated.Id, updated.Email));
+
+        if (activeHooks.Count > 0)
+        {
+            var afterCtx = new UserUpdatedHookContext
+            {
+                User = updated,
+                ExtraAttributes = extra
+            };
+            foreach (var hook in activeHooks)
+                await hook.OnAfterUpdateAsync(afterCtx, cancellationToken);
+        }
+
         return updated;
     }
 }

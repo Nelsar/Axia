@@ -123,7 +123,7 @@ internal sealed class AuthenticateCommandHandler : IRequestHandler<AuthenticateC
         {
             Token = _tokenService.GenerateToken(userDto),
             User = userDto,
-            Permissions = Permissions.All.Where(held.Contains).ToList()
+            Permissions = Permissions.GetAll().Where(held.Contains).ToList()
         };
 
         // The address rather than Email: an account without mail would otherwise be audited as

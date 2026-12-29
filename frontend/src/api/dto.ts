@@ -77,6 +77,7 @@ export interface UserCreateRequest {
   email: string;
   name: string;
   password: string;
+  extraAttributes?: Record<string, string | null> | undefined;
 }
 
 /** UserUpdateRequest: an empty password is not sent at all — that is what "leave it alone" means. */
@@ -84,6 +85,7 @@ export interface UserUpdateRequest {
   name: string;
   email?: string | undefined;
   password?: string | undefined;
+  extraAttributes?: Record<string, string | null> | undefined;
 }
 
 /** BulkOperationStatus.*. */
@@ -320,7 +322,7 @@ export interface AuthenticateRequest {
  * order. A union for the same reason UserRole is one: a misspelt permission in a visibility check
  * stops compiling instead of quietly hiding a button forever.
  */
-export type Permission =
+export type CorePermission =
   | "users.read"
   | "users.list"
   | "users.create"
@@ -337,9 +339,14 @@ export type Permission =
   | "audit.read"
   | "providers.manage"
   | "ratelimits.manage"
-  | "roles.manage";
+  | "roles.manage"
+  | "plugins.manage";
 
-export const PERMISSIONS: readonly Permission[] = [
+export type PluginPermission = `mod.${string}`;
+
+export type Permission = CorePermission | PluginPermission;
+
+export const PERMISSIONS: readonly CorePermission[] = [
   "users.read",
   "users.list",
   "users.create",
@@ -357,11 +364,18 @@ export const PERMISSIONS: readonly Permission[] = [
   "providers.manage",
   "ratelimits.manage",
   "roles.manage",
+  "plugins.manage",
 ];
 
-/** Narrows a string to a Permission; one this console does not know is dropped, not trusted. */
-export function isPermission(value: unknown): value is Permission {
+const PLUGIN_PERMISSION_PATTERN = /^mod\.[a-z0-9._-]+$/i;
+
+export function isCorePermission(value: unknown): value is CorePermission {
   return typeof value === "string" && (PERMISSIONS as readonly string[]).includes(value);
+}
+
+/** Narrows a string to a Permission (built-in or active plugin permission). */
+export function isPermission(value: unknown): value is Permission {
+  return isCorePermission(value) || (typeof value === "string" && PLUGIN_PERMISSION_PATTERN.test(value));
 }
 
 /** AuthenticateResponse. */
@@ -392,4 +406,35 @@ export interface RolesOverviewDto {
  */
 export function isUserRole(value: unknown): value is UserRole {
   return typeof value === "string" && (USER_ROLES as readonly string[]).includes(value);
+}
+
+export interface PluginUiManifest {
+  routes: string[];
+  pageOverrides: string[];
+  slots: string[];
+}
+
+export interface InstalledPluginDto {
+  id: string;
+  name: string;
+  version: string;
+  author: string | null;
+  description: string | null;
+  enabled: boolean;
+  loaded: boolean;
+  packageSha256: string;
+  installedAtUtc: string;
+  permissions: string[];
+  capabilities: string[];
+  ui: PluginUiManifest | null;
+}
+
+export interface RuntimePluginDto {
+  id: string;
+  name: string;
+  version: string;
+  entryUrl: string | null;
+  styleUrls: string[];
+  permissions: string[];
+  ui: PluginUiManifest | null;
 }

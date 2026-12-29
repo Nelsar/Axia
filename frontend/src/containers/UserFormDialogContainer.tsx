@@ -29,6 +29,8 @@ export function UserFormDialogContainer({
       errors={form.errors}
       submitError={form.submitError}
       isSubmitting={form.isSubmitting}
+      extraAttributes={form.extraAttributes}
+      onExtraChange={form.setExtraAttribute}
       onFieldChange={form.setField}
       onSubmit={form.submit}
       onClose={onClose}

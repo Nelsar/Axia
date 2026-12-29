@@ -27,6 +27,7 @@
     <ProjectReference Include="..\Nelsar.Axia.Domain\Nelsar.Axia.Domain.csproj" />
     <ProjectReference Include="..\Nelsar.Axia.Api\Nelsar.Axia.Api.csproj" />
     <ProjectReference Include="..\Nelsar.Axia.Contracts\Nelsar.Axia.Contracts.csproj" />
+    <ProjectReference Include="..\Nelsar.Axia.PluginSdk\Nelsar.Axia.PluginSdk.csproj" />
   </ItemGroup>
 
 </Project>

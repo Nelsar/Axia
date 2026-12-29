@@ -1,5 +1,5 @@
 import type { ChangeEvent, JSX } from "react";
-import { isPermission } from "../../api/dto";
+import { isCorePermission } from "../../api/dto";
 import { t } from "../../lib/i18n";
 import type { ListStatus } from "../../hooks/usePagedList";
 import { PageHeader } from "../PageHeader";
@@ -29,7 +29,7 @@ export interface RolesViewProps {
 
 /** The catalogue description, or nothing for a permission this console does not know yet. */
 function describe(permission: string): string {
-  return isPermission(permission) ? t(`permission.${permission}`) : "";
+  return isCorePermission(permission) ? t(`permission.${permission}`) : "";
 }
 
 /**

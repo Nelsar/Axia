@@ -6,7 +6,8 @@ import { usePermissionSet } from "./usePermissions";
 import type { SessionUser } from "../lib/auth";
 import { getApiBaseUrl } from "../lib/config";
 import { NAV_GROUPS } from "../lib/navigation";
-import type { NavGroup } from "../lib/navigation";
+import type { NavGroup, NavItem } from "../lib/navigation";
+import { ensurePluginsLoaded, getPluginNavItems, resetLoadedPlugins, usePluginRegistryVersion } from "../lib/plugins";
 import { navigate } from "../lib/router";
 import type { Theme } from "../lib/theme";
 import { useTheme } from "./useTheme";
@@ -55,6 +56,7 @@ export function useAppShell(): AppShellState {
   // A failure keeps what the session already had: the API still checks every request, and a
   // 401 here signs the user out through the client like any other.
   useEffect(() => {
+    void ensurePluginsLoaded();
     void api.me
       .permissions()
       .then(setPermissions)
@@ -64,18 +66,53 @@ export function useAppShell(): AppShellState {
   // A hidden menu item is a convenience rather than a protection: an unreachable route is closed
   // by the guard in main.tsx, and the endpoint itself by [Authorize(Policy=…)] on the backend.
   const held = usePermissionSet();
-  const nav = useMemo<readonly NavGroup[]>(
-    () =>
-      NAV_GROUPS.map((group) => ({
+  const pluginVersion = usePluginRegistryVersion();
+  const nav = useMemo<readonly NavGroup[]>(() => {
+    const pluginItems = getPluginNavItems();
+    const groups: NavGroup[] = NAV_GROUPS.map((group) => {
+      const extra: NavItem[] = pluginItems
+        .filter((p) => p.groupId === group.id)
+        .map((p) => ({
+          path: p.path,
+          label: "nav.plugins",
+          rawLabel: p.label,
+          icon: p.icon,
+          ...(p.permission !== undefined ? { permission: p.permission } : {}),
+        }));
+
+      return {
         id: group.id,
         title: group.title,
-        items: group.items.filter((item) => item.permission === undefined || held.has(item.permission)),
-      })).filter((group) => group.items.length > 0),
-    [held]
-  );
+        items: [...group.items, ...extra].filter(
+          (item) => item.permission === undefined || held.has(item.permission)
+        ),
+      };
+    }).filter((group) => group.items.length > 0);
+
+    const knownIds = new Set(NAV_GROUPS.map((g) => g.id));
+    const ungrouped = pluginItems
+      .filter((p) => !knownIds.has(p.groupId))
+      .map(
+        (p): NavItem => ({
+          path: p.path,
+          label: "nav.plugins",
+          rawLabel: p.label,
+          icon: p.icon,
+          ...(p.permission !== undefined ? { permission: p.permission } : {}),
+        })
+      )
+      .filter((item) => item.permission === undefined || held.has(item.permission));
+
+    if (ungrouped.length > 0) {
+      groups.push({ id: "plugins", title: "nav.plugins", items: ungrouped });
+    }
+
+    return groups;
+  }, [held, pluginVersion]);
 
 
   const onLogout = useCallback((): void => {
+    resetLoadedPlugins();
     logout();
     navigate("/login");
   }, []);

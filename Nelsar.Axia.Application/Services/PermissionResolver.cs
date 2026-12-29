@@ -68,7 +68,7 @@ internal class PermissionResolver : IPermissionResolver
     {
         // Keyed by provider too: the same group name can mean different things in different
         // domains, so a cached answer from one must never be served for another.
-        var cacheKey = $"permissions:{providerId}:{distinguishedName.ToLowerInvariant()}";
+        var cacheKey = $"permissions:{Nelsar.Axia.Domain.Authorization.Permissions.DynamicVersion}:{providerId}:{distinguishedName.ToLowerInvariant()}";
 
         if (_cache.TryGetValue(cacheKey, out EntryAssessment? cached) && cached is not null)
             return cached;
@@ -84,6 +84,13 @@ internal class PermissionResolver : IPermissionResolver
 
         var roles = await _roleMappingResolver.ResolveRolesAsync(entry.Groups, providerId);
         var permissions = await _rolePermissions.GetPermissionsForRolesAsync(roles, cancellationToken);
+        if (roles.Contains(Nelsar.Axia.Application.Configuration.UserRoles.Admin, StringComparer.OrdinalIgnoreCase))
+        {
+            var union = new HashSet<string>(permissions, StringComparer.OrdinalIgnoreCase);
+            foreach (var p in Nelsar.Axia.Domain.Authorization.Permissions.GetAll())
+                union.Add(p);
+            permissions = union;
+        }
 
         // Privileged by the directory's own reckoning, whatever roles the entry maps to here: in
         // Active Directory a protected group's member or adminCount (see the provider), or a member

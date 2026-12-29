@@ -1,4 +1,4 @@
-import { useCallback, useMemo } from "react";
+import { useCallback, useMemo, useState } from "react";
 import { t } from "../lib/i18n";
 import { api } from "../api";
 import type { UserDto } from "../api/dto";
@@ -14,6 +14,8 @@ export interface UserFormValues {
 
 export interface UserFormState extends EntityFormState<UserFormValues> {
   isEdit: boolean;
+  extraAttributes: Readonly<Record<string, string>>;
+  setExtraAttribute: (key: string, value: string) => void;
 }
 
 export interface UseUserFormOptions {
@@ -49,15 +51,22 @@ function makeValidate(isEdit: boolean): Validate<UserFormValues> {
 export function useUserForm({ user, onSaved, onClose }: UseUserFormOptions): UserFormState {
   const isEdit = user !== null;
   const validate = useMemo<Validate<UserFormValues>>(() => makeValidate(isEdit), [isEdit]);
+  const [extraAttributes, setExtraAttributes] = useState<Record<string, string>>({});
+
+  const setExtraAttribute = useCallback((key: string, value: string): void => {
+    setExtraAttributes((prev) => ({ ...prev, [key]: value }));
+  }, []);
 
   const onSubmit = useCallback(
     async (values: UserFormValues): Promise<void> => {
+      const hasExtra = Object.keys(extraAttributes).length > 0;
       if (user !== null) {
         await api.users.update(user.id, {
           name: values.name.trim(),
           // An empty field on update means "leave it alone", so it is not sent at all.
           email: values.email.trim() || undefined,
           password: values.password || undefined,
+          ...(hasExtra ? { extraAttributes } : {}),
         });
         toast(t("users.saved"), { type: "success" });
       } else {
@@ -65,11 +74,12 @@ export function useUserForm({ user, onSaved, onClose }: UseUserFormOptions): Use
           name: values.name.trim(),
           email: values.email.trim(),
           password: values.password,
+          ...(hasExtra ? { extraAttributes } : {}),
         });
         toast(t("users.created"), { type: "success" });
       }
     },
-    [user]
+    [extraAttributes, user]
   );
 
   const onSuccess = useCallback((): void => {
@@ -89,5 +99,5 @@ export function useUserForm({ user, onSaved, onClose }: UseUserFormOptions): Use
     onSuccess,
   });
 
-  return { isEdit, ...form };
+  return { isEdit, extraAttributes, setExtraAttribute, ...form };
 }

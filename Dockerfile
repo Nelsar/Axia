@@ -16,6 +16,7 @@ COPY Nelsar.Axia.Application/Nelsar.Axia.Application.csproj Nelsar.Axia.Applicat
 COPY Nelsar.Axia.Infrastructure/Nelsar.Axia.Infrastructure.csproj Nelsar.Axia.Infrastructure/
 COPY Nelsar.Axia.Domain/Nelsar.Axia.Domain.csproj Nelsar.Axia.Domain/
 COPY Nelsar.Axia.Contracts/Nelsar.Axia.Contracts.csproj Nelsar.Axia.Contracts/
+COPY Nelsar.Axia.PluginSdk/Nelsar.Axia.PluginSdk.csproj Nelsar.Axia.PluginSdk/
 COPY Nelsar.Axia.Migrations.PostgreSql/Nelsar.Axia.Migrations.PostgreSql.csproj Nelsar.Axia.Migrations.PostgreSql/
 COPY Nelsar.Axia.Migrations.Sqlite/Nelsar.Axia.Migrations.Sqlite.csproj Nelsar.Axia.Migrations.Sqlite/
 # The version every project inherits. Left out, the image would build as 1.0.0, silently.
@@ -27,6 +28,8 @@ COPY Nelsar.Axia.Application/ Nelsar.Axia.Application/
 COPY Nelsar.Axia.Infrastructure/ Nelsar.Axia.Infrastructure/
 COPY Nelsar.Axia.Domain/ Nelsar.Axia.Domain/
 COPY Nelsar.Axia.Contracts/ Nelsar.Axia.Contracts/
+COPY Nelsar.Axia.PluginSdk/ Nelsar.Axia.PluginSdk/
+COPY builtin-plugins/ builtin-plugins/
 COPY Nelsar.Axia.Migrations.PostgreSql/ Nelsar.Axia.Migrations.PostgreSql/
 COPY Nelsar.Axia.Migrations.Sqlite/ Nelsar.Axia.Migrations.Sqlite/
 

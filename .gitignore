@@ -63,3 +63,10 @@ logs/
 # settings.local.json is one developer's own tool permissions, and the worktrees are scratch.
 .claude/settings.local.json
 .claude/worktrees/
+
+# Runtime plugin store, packaged archives, and local dev databases
+runtime-plugins/
+*.axia-pkg
+*.db
+*.db-shm
+*.db-wal

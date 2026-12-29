@@ -1,0 +1,28 @@
+{
+  "id": "sample.hr-notes",
+  "name": "HR Notes & Employee ID",
+  "version": "1.0.0",
+  "minAxiaVersion": "0.3.0",
+  "author": "Nelsar.Axia Examples",
+  "description": "Adds Employee ID to the user form, stores HR metadata via IUserMutationHook, and wraps /users.",
+  "backend": {
+    "assembly": "backend/SampleHrPlugin.dll",
+    "entryType": "SampleHrPlugin.HrNotesPlugin"
+  },
+  "frontend": {
+    "entry": "frontend/index.js",
+    "styles": []
+  },
+  "permissions": [
+    "mod.sample.hr-notes.view"
+  ],
+  "capabilities": [
+    "users.read",
+    "storage.kv"
+  ],
+  "ui": {
+    "routes": ["/hr-notes"],
+    "pageOverrides": ["/users"],
+    "slots": ["users.form.fields"]
+  }
+}

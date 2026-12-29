@@ -48,13 +48,13 @@ internal sealed class UsersModule : IUsersModule
         _sender.Send(new GetUserAttributesQuery(id), cancellationToken);
 
     public Task<UserDto> CreateAsync(UserCreateRequest request, CancellationToken cancellationToken = default) =>
-        _sender.Send(new CreateUserCommand(request.Email, request.Name, request.Password), cancellationToken);
+        _sender.Send(new CreateUserCommand(request.Email, request.Name, request.Password, request.ExtraAttributes), cancellationToken);
 
     public Task<UserDto?> UpdateAsync(
         Guid id,
         UserUpdateRequest request,
         CancellationToken cancellationToken = default) =>
-        _sender.Send(new UpdateUserCommand(id, request.Name, request.Email, request.Password), cancellationToken);
+        _sender.Send(new UpdateUserCommand(id, request.Name, request.Email, request.Password, request.ExtraAttributes), cancellationToken);
 
     public Task<bool> DeleteAsync(Guid id, CancellationToken cancellationToken = default) =>
         _sender.Send(new DeleteUserCommand(id), cancellationToken);

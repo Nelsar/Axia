@@ -27,6 +27,7 @@ namespace Nelsar.Axia.Tests;
 /// next request once the cached assessment lapses — while the same entry stays reachable as the
 /// target of someone else's request, which is how it gets deleted or switched back on.
 /// </summary>
+[Collection("DynamicPermissions")]
 public class DisabledAccountTests
 {
     private static readonly DateTimeOffset Now = new(2026, 10, 12, 12, 0, 0, TimeSpan.Zero);

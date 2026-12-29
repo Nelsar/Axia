@@ -53,7 +53,7 @@ export function ShellView({
             <AppShell.Section key={group.id} title={group.title === null ? null : t(group.title)}>
               {group.items.map((item) => (
                 <AppShell.Link key={item.path} path={item.path} icon={item.icon}>
-                  {t(item.label)}
+                  {item.rawLabel ?? t(item.label)}
                 </AppShell.Link>
               ))}
             </AppShell.Section>

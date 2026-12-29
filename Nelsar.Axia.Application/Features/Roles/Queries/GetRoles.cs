@@ -29,7 +29,7 @@ internal sealed class GetRolesQueryHandler : IRequestHandler<GetRolesQuery, Role
             .Select(role => RoleGrants.ToDto(role, grants[role]))
             .ToList();
 
-        return new RolesOverviewDto(Permissions.All, roles);
+        return new RolesOverviewDto(Permissions.GetAll(), roles);
     }
 }
 
@@ -48,7 +48,7 @@ internal static class RoleGrants
         var held = granted.ToHashSet(StringComparer.OrdinalIgnoreCase);
         return new RolePermissionsDto(
             roleName,
-            Permissions.All.Where(held.Contains).ToList(),
+            Permissions.GetAll().Where(held.Contains).ToList(),
             IsEditable(roleName));
     }
 }

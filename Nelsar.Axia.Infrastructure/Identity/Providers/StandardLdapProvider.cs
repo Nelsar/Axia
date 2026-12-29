@@ -12,6 +12,8 @@ using Nelsar.Axia.Application.Configuration;
 using Nelsar.Axia.Contracts.Exceptions;
 using Nelsar.Axia.Infrastructure.Identity.Abstractions;
 using Nelsar.Axia.Contracts.Diagnostics;
+using Nelsar.Axia.Contracts.Modules;
+using Nelsar.Axia.Infrastructure.Identity.Ldif;
 
 namespace Nelsar.Axia.Infrastructure.Identity.Providers;
 
@@ -2002,4 +2004,7 @@ internal class StandardLdapProvider : ILdapProvider
                 return attr.StringValue ?? string.Empty;
         return string.Empty;
     }
+
+    public LdifImportResponse ImportLdif(LdifImportRequest request) =>
+        LdifDirectoryExecutor.Execute(_connectionFactory, request);
 }
