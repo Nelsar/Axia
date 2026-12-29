@@ -81,7 +81,12 @@ public sealed class PluginManager
         _options = options.Value;
         _pluginsRoot = Path.IsPathRooted(_options.Directory)
             ? _options.Directory
-            : Path.GetFullPath(Path.Combine(env.ContentRootPath, _options.Directory));
+            : Microsoft.Extensions.Hosting.WindowsServices.WindowsServiceHelpers.IsWindowsService()
+                ? Path.GetFullPath(Path.Combine(
+                    Environment.GetFolderPath(Environment.SpecialFolder.CommonApplicationData),
+                    "Nelsar.Axia",
+                    _options.Directory))
+                : Path.GetFullPath(Path.Combine(env.ContentRootPath, _options.Directory));
         _httpContextAccessor = httpContextAccessor;
         _hookRegistry = hookRegistry;
         _endpointDataSource = endpointDataSource;
@@ -94,7 +99,16 @@ public sealed class PluginManager
             return;
 
         if (_options.SeedBuiltInModules)
-            await SeedBuiltInModulesIfNeededAsync(cancellationToken);
+        {
+            try
+            {
+                await SeedBuiltInModulesIfNeededAsync(cancellationToken);
+            }
+            catch (Exception ex)
+            {
+                _logger.LogWarning(ex, "Skipping built-in module seeding in {PluginsRoot}.", _pluginsRoot);
+            }
+        }
 
         if (!Directory.Exists(_pluginsRoot))
             return;
