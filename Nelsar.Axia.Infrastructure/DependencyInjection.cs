@@ -12,9 +12,11 @@ using Nelsar.Axia.Application.Configuration;
 using Nelsar.Axia.Application.Interfaces;
 using Nelsar.Axia.Application.Services;
 using Nelsar.Axia.Contracts.Identity;
+using Nelsar.Axia.Contracts.Modules;
 using Nelsar.Axia.Domain.Repositories;
 using Nelsar.Axia.Infrastructure.Identity;
 using Nelsar.Axia.Infrastructure.Identity.Abstractions;
+using Nelsar.Axia.Infrastructure.Identity.Ldif;
 using Nelsar.Axia.Infrastructure.Identity.Providers;
 using Nelsar.Axia.Infrastructure.BackgroundServices;
 using Nelsar.Axia.Infrastructure.Events;
@@ -101,6 +103,7 @@ public static class DependencyInjection
         // header is still the only source.
         services.AddScoped<LdapProviderScope>();
         services.AddScoped<ILdapProviderFactory, DefaultLdapProviderFactory>();
+        services.AddScoped<ILdifImportModule, LdifImportModule>();
 
         return services;
     }

@@ -9,6 +9,7 @@ using Nelsar.Axia.Api.Configuration;
 using Nelsar.Axia.Api.Controllers;
 using Nelsar.Axia.Api.Middleware;
 using Nelsar.Axia.Api.Observability;
+using Nelsar.Axia.Api.Plugins;
 using Nelsar.Axia.Api.Swagger;
 using Nelsar.Axia.Infrastructure;
 using Nelsar.Axia.Infrastructure.Persistence;
@@ -238,6 +239,11 @@ try
     // Add Controllers
     builder.Services.AddControllers();
 
+    // Runtime plugin host (hot-installable modules, dynamic endpoints, isolated storage)
+    builder.Services.Configure<PluginsOptions>(builder.Configuration.GetSection(PluginsOptions.SectionName));
+    builder.Services.AddSingleton<DynamicPluginEndpointDataSource>();
+    builder.Services.AddSingleton<PluginManager>();
+
     // Add API documentation
     builder.Services.AddEndpointsApiExplorer();
     builder.Services.AddSwaggerGen(options =>
@@ -274,6 +280,7 @@ try
     if (!app.Environment.IsEnvironment("Testing"))
     {
         await DbInitializer.InitializeAsync(app.Services);
+        await app.Services.GetRequiredService<PluginManager>().LoadAllAsync();
     }
 
     // Configure the HTTP request pipeline
@@ -339,6 +346,7 @@ try
     app.UseAuthorization();
 
     app.MapControllers();
+    ((IEndpointRouteBuilder)app).DataSources.Add(app.Services.GetRequiredService<DynamicPluginEndpointDataSource>());
 
     app.Run();
 }

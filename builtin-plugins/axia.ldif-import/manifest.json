@@ -1,0 +1,27 @@
+{
+  "id": "axia.ldif-import",
+  "name": "LDIF Import",
+  "version": "1.0.0",
+  "minAxiaVersion": "0.3.0",
+  "author": "Nelsar.Axia",
+  "description": "Imports directory objects from RFC 2849 LDIF files into Active Directory, OpenLDAP, Novell eDirectory, and generic LDAPv3 directories.",
+  "backend": {
+    "assembly": "backend/AxiaLdifImportPlugin.dll",
+    "entryType": "AxiaLdifImportPlugin.LdifImportPlugin"
+  },
+  "frontend": {
+    "entry": "frontend/index.js",
+    "styles": []
+  },
+  "permissions": [
+    "mod.axia.ldif-import.execute"
+  ],
+  "capabilities": [
+    "directory.ldif.import"
+  ],
+  "ui": {
+    "routes": ["/ldif-import"],
+    "pageOverrides": [],
+    "slots": []
+  }
+}

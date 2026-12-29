@@ -1,3 +1,5 @@
+using System.Collections.Concurrent;
+
 namespace Nelsar.Axia.Domain.Authorization;
 
 /// <summary>
@@ -53,8 +55,11 @@ public static class Permissions
     /// </summary>
     public const string RolesManage = "roles.manage";
 
+    /// <summary>Installing, enabling, disabling, and uninstalling runtime modules.</summary>
+    public const string PluginsManage = "plugins.manage";
+
     /// <summary>
-    /// The whole catalogue, used to register one authorisation policy per permission and to
+    /// The whole built-in catalogue, used to register one authorisation policy per permission and to
     /// let the management API offer a closed list rather than free text.
     /// </summary>
     public static IReadOnlyList<string> All { get; } =
@@ -76,7 +81,55 @@ public static class Permissions
         ProvidersManage,
         RateLimitsManage,
         RolesManage,
+        PluginsManage,
     ];
 
-    public static bool IsKnown(string permission) => All.Contains(permission);
+    private static readonly ConcurrentDictionary<string, IReadOnlyList<string>> DynamicByPlugin =
+        new(StringComparer.OrdinalIgnoreCase);
+
+    private static int _dynamicVersion;
+
+    /// <summary>Monotonically incremented whenever active plugin permissions change.</summary>
+    public static int DynamicVersion => Volatile.Read(ref _dynamicVersion);
+
+    /// <summary>
+    /// Registers permissions declared by an active plugin (must use the <c>mod.&lt;pluginId&gt;.</c> prefix).
+    /// </summary>
+    public static void RegisterPluginPermissions(string pluginId, IEnumerable<string> permissions)
+    {
+        ArgumentException.ThrowIfNullOrWhiteSpace(pluginId);
+        var prefix = $"mod.{pluginId}.";
+        var valid = permissions
+            .Where(p => !string.IsNullOrWhiteSpace(p) && p.StartsWith(prefix, StringComparison.OrdinalIgnoreCase))
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .ToArray();
+
+        DynamicByPlugin[pluginId] = valid;
+        Interlocked.Increment(ref _dynamicVersion);
+    }
+
+    /// <summary>Removes permissions registered by a plugin when it is disabled or unloaded.</summary>
+    public static void UnregisterPluginPermissions(string pluginId)
+    {
+        if (!string.IsNullOrWhiteSpace(pluginId) && DynamicByPlugin.TryRemove(pluginId, out _))
+            Interlocked.Increment(ref _dynamicVersion);
+    }
+
+    /// <summary>Returns built-in permissions followed by any active plugin permissions.</summary>
+    public static IReadOnlyList<string> GetAll()
+    {
+        if (DynamicByPlugin.IsEmpty)
+            return All;
+
+        var dynamic = DynamicByPlugin.Values
+            .SelectMany(p => p)
+            .Distinct(StringComparer.OrdinalIgnoreCase)
+            .OrderBy(p => p, StringComparer.OrdinalIgnoreCase);
+
+        return [.. All, .. dynamic];
+    }
+
+    public static bool IsKnown(string permission) =>
+        All.Contains(permission) ||
+        DynamicByPlugin.Values.Any(list => list.Contains(permission, StringComparer.OrdinalIgnoreCase));
 }

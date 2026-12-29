@@ -24,6 +24,7 @@ namespace Nelsar.Axia.Tests;
 /// database. These cover the API that edits it, and the rules that keep an edit from locking
 /// everyone out or handing somebody more than the editor holds.
 /// </summary>
+[Collection("DynamicPermissions")]
 public class RolePermissionsTests
 {
     private static (ISender Sender, Mock<IRolePermissionRepository> Grants) Pipeline(

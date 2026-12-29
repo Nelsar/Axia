@@ -13,4 +13,7 @@ public class UserCreateRequest
 
     [Required]
     public string Password { get; set; } = string.Empty;
+
+    /// <summary>Optional extension attributes supplied by UI slots or modules.</summary>
+    public Dictionary<string, string?>? ExtraAttributes { get; set; }
 }

@@ -38,6 +38,6 @@ internal sealed class GetMyPermissionsQueryHandler : IRequestHandler<GetMyPermis
             throw new NotAuthenticatedException(ApplicationMessages.AuthenticationRequired());
 
         var held = await _permissions.ResolveAsync(entry, _actingUser.ProviderId, cancellationToken);
-        return Permissions.All.Where(held.Contains).ToList();
+        return Permissions.GetAll().Where(held.Contains).ToList();
     }
 }

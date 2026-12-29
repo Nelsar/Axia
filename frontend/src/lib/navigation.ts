@@ -5,6 +5,8 @@ export interface NavItem {
   readonly path: string;
   /** A dictionary key rather than a finished label: a section is called different things and stays the same section. */
   readonly label: MessageKey;
+  /** Optional raw label supplied by a runtime plugin outside the built-in i18n dictionary. */
+  readonly rawLabel?: string | undefined;
   readonly icon: string;
   /**
    * The item is hidden without this permission — the one the page's own listing needs. It used
@@ -54,6 +56,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { path: "/role-mappings", label: "nav.roleMappings", icon: "◇", permission: "roles.manage" },
       { path: "/roles", label: "nav.roles", icon: "◈", permission: "roles.manage" },
       { path: "/rate-limits", label: "nav.rateLimits", icon: "◆", permission: "ratelimits.manage" },
+      { path: "/plugins", label: "nav.plugins", icon: "◫", permission: "plugins.manage" },
     ],
   },
   {

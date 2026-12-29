@@ -3,6 +3,7 @@ import { t } from "../../lib/i18n";
 import type { FormErrors } from "../../hooks/useEntityForm";
 import type { UserFormValues } from "../../hooks/useUserForm";
 import { Modal } from "../Modal";
+import { PluginSlot } from "../plugins/PluginSlot";
 import { ErrorBanner, FormRow } from "../primitives";
 
 export interface UserFormDialogProps {
@@ -11,6 +12,8 @@ export interface UserFormDialogProps {
   errors: FormErrors<UserFormValues>;
   submitError: string | null;
   isSubmitting: boolean;
+  extraAttributes?: Readonly<Record<string, string>> | undefined;
+  onExtraChange?: ((key: string, value: string) => void) | undefined;
   /** The value type is inferred from the field name: onFieldChange("name", 42) does not compile. */
   onFieldChange: <K extends keyof UserFormValues>(field: K, value: UserFormValues[K]) => void;
   onSubmit: (event?: FormEvent<HTMLFormElement>) => void;
@@ -27,6 +30,8 @@ export function UserFormDialog({
   errors,
   submitError,
   isSubmitting,
+  extraAttributes = {},
+  onExtraChange,
   onFieldChange,
   onSubmit,
   onClose,
@@ -58,6 +63,16 @@ export function UserFormDialog({
             onChange={onInput("password")}
           />
         </FormRow>
+
+        <PluginSlot
+          slotId="users.form.fields"
+          context={{
+            isEdit,
+            values,
+            extraAttributes,
+            onExtraChange: onExtraChange ?? (() => undefined),
+          }}
+        />
 
         {submitError !== null && <ErrorBanner>{submitError}</ErrorBanner>}
 

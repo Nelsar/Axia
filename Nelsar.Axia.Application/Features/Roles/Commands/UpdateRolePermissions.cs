@@ -91,7 +91,7 @@ internal sealed class UpdateRolePermissionsCommandHandler
         foreach (var permission in request.Permissions.Select(p => (p ?? string.Empty).Trim()).Where(p => p.Length > 0))
         {
             // Spelled as the catalogue spells it, which is what the authorisation checks compare.
-            var known = Permissions.All.FirstOrDefault(p => string.Equals(p, permission, StringComparison.OrdinalIgnoreCase))
+            var known = Permissions.GetAll().FirstOrDefault(p => string.Equals(p, permission, StringComparison.OrdinalIgnoreCase))
                         ?? throw new DomainValidationException(DomainMessages.PermissionUnknown(permission));
 
             if (!requested.Contains(known))

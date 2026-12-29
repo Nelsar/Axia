@@ -1,0 +1,27 @@
+{
+  "id": "sample.users-compact",
+  "name": "Custom Users Page Override",
+  "version": "1.0.0",
+  "minAxiaVersion": "0.3.0",
+  "author": "Nelsar.Axia Examples",
+  "description": "Demonstrates full page override of /users and calling host IUsersModule from a plugin endpoint.",
+  "backend": {
+    "assembly": "backend/SampleUsersOverride.dll",
+    "entryType": "SampleUsersOverride.UsersOverridePlugin"
+  },
+  "frontend": {
+    "entry": "frontend/index.js",
+    "styles": []
+  },
+  "permissions": [
+    "mod.sample.users-compact.view"
+  ],
+  "capabilities": [
+    "users.read"
+  ],
+  "ui": {
+    "routes": [],
+    "pageOverrides": ["/users"],
+    "slots": []
+  }
+}

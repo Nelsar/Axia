@@ -13,10 +13,12 @@ using Nelsar.Axia.Application.Features.OrganizationalUnits;
 using Nelsar.Axia.Application.Features.Users;
 using Nelsar.Axia.Application.Interfaces;
 using Nelsar.Axia.Application.Modules;
+using Nelsar.Axia.Application.Plugins;
 using Nelsar.Axia.Application.Services;
 using Nelsar.Axia.Contracts.Modules;
 using Nelsar.Axia.Domain.Events;
 using Nelsar.Axia.Contracts.Abstractions;
+using Nelsar.Axia.PluginSdk;
 
 namespace Nelsar.Axia.Application;
 
@@ -102,6 +104,7 @@ public static class DependencyInjection
         services.AddScoped<IRolesModule, RolesModule>();
         services.AddScoped<IRateLimitSettingsModule, RateLimitSettingsModule>();
         services.AddScoped<IAuditModule, AuditModule>();
+        services.AddSingleton<IPluginHookRegistry, PluginHookRegistry>();
 
         // Subscribers to domain events. Publishing them is Infrastructure's job; deciding what
         // this layer does when one is raised is not. One handler instance per scope, shared by

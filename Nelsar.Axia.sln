@@ -19,6 +19,8 @@ Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nelsar.Axia.Migrations.Post
 EndProject
 Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nelsar.Axia.Migrations.Sqlite", "Nelsar.Axia.Migrations.Sqlite\Nelsar.Axia.Migrations.Sqlite.csproj", "{CA198E95-B255-49F2-A5D3-C57E4F460124}"
 EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "Nelsar.Axia.PluginSdk", "Nelsar.Axia.PluginSdk\Nelsar.Axia.PluginSdk.csproj", "{D46B9A12-B5C0-4658-BDDB-C500D80832EC}"
+EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
 		Debug|Any CPU = Debug|Any CPU
@@ -125,6 +127,18 @@ Global
 		{CA198E95-B255-49F2-A5D3-C57E4F460124}.Release|x64.Build.0 = Release|Any CPU
 		{CA198E95-B255-49F2-A5D3-C57E4F460124}.Release|x86.ActiveCfg = Release|Any CPU
 		{CA198E95-B255-49F2-A5D3-C57E4F460124}.Release|x86.Build.0 = Release|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Debug|Any CPU.ActiveCfg = Debug|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Debug|Any CPU.Build.0 = Debug|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Debug|x64.ActiveCfg = Debug|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Debug|x64.Build.0 = Debug|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Debug|x86.ActiveCfg = Debug|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Debug|x86.Build.0 = Debug|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Release|Any CPU.ActiveCfg = Release|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Release|Any CPU.Build.0 = Release|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Release|x64.ActiveCfg = Release|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Release|x64.Build.0 = Release|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Release|x86.ActiveCfg = Release|Any CPU
+		{D46B9A12-B5C0-4658-BDDB-C500D80832EC}.Release|x86.Build.0 = Release|Any CPU
 	EndGlobalSection
 	GlobalSection(SolutionProperties) = preSolution
 		HideSolutionNode = FALSE

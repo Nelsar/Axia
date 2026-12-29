@@ -61,14 +61,11 @@ async function send(
   { method = "GET", body, auth = true, providerId = null }: RequestOptions
 ): Promise<unknown> {
   const base = getApiBaseUrl();
+  const isFormData = typeof FormData !== "undefined" && body instanceof FormData;
   const headers: Record<string, string> = {
-    "Content-Type": "application/json",
-    // The interface language, not the browser's. The backend localises its own messages from this
-    // header (see UseRequestLocalization and the .resx files), and were the two to diverge an
-    // administrator would read an English interface with Russian errors inside it. A hard-coded
-    // "ru" stood here precisely because there was nothing to choose between.
     "Accept-Language": readLanguage(),
   };
+  if (!isFormData) headers["Content-Type"] = "application/json";
 
   if (auth) {
     const token = getToken();
@@ -83,7 +80,7 @@ async function send(
   // exactOptionalPropertyTypes "the property is absent" and "the property is present and
   // undefined" are different things, and RequestInit.body accepts only the first.
   const init: RequestInit = { method, headers };
-  if (body !== undefined) init.body = JSON.stringify(body);
+  if (body !== undefined) init.body = isFormData ? (body as FormData) : JSON.stringify(body);
 
   let response: Response;
   try {

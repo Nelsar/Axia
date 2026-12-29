@@ -14,9 +14,16 @@ import type { Root } from "react-dom/client";
 import type { Permission } from "./api/dto";
 import { isAuthenticated } from "./lib/auth";
 import { can } from "./lib/permissions";
-import { navigate, route, startRouter } from "./lib/router";
+import { navigate, onNotFound, route, startRouter } from "./lib/router";
 import { applyStoredLanguage, t as translate } from "./lib/i18n";
+import {
+  getPluginRoutes,
+  loadActivePlugins,
+  resolvePageOverride,
+  usePluginRegistryVersion,
+} from "./lib/plugins";
 import { applyStoredTheme } from "./lib/theme";
+import { PluginErrorBoundary } from "./components/plugins/PluginErrorBoundary";
 import { AppShellContainer } from "./containers/AppShellContainer";
 import { AuditPage } from "./containers/AuditPage";
 import { ComputersPage } from "./containers/ComputersPage";
@@ -24,6 +31,7 @@ import { DashboardPage } from "./containers/DashboardPage";
 import { GroupsPage } from "./containers/GroupsPage";
 import { LoginPage } from "./containers/LoginPage";
 import { OrgUnitsPage } from "./containers/OrgUnitsPage";
+import { PluginsPage } from "./containers/PluginsPage";
 import { ProvidersPage } from "./containers/ProvidersPage";
 import { RateLimitsPage } from "./containers/RateLimitsPage";
 import { RoleMappingsPage } from "./containers/RoleMappingsPage";
@@ -66,6 +74,26 @@ function requirePermissionOr(permission: Permission, fallback = "/"): boolean {
   return true;
 }
 
+function PluginPageHost({
+  path,
+  fallback,
+}: {
+  readonly path: string;
+  readonly fallback: () => ReactElement;
+}): ReactElement {
+  usePluginRegistryVersion();
+  const override = resolvePageOverride(path);
+  if (override === null) return fallback();
+
+  const Override = override.component;
+  const OriginalPage = (): ReactElement => fallback();
+  return (
+    <PluginErrorBoundary fallback={fallback()}>
+      <Override OriginalPage={OriginalPage} />
+    </PluginErrorBoundary>
+  );
+}
+
 /**
  * A page route: the guard, the shell, and the page inside it. `permission` is the one the page's
  * own listing needs — the same one its menu item is shown for (see lib/navigation).
@@ -74,7 +102,11 @@ function page(path: string, element: () => ReactElement, permission?: Permission
   route(path, () => {
     if (!guardOrRedirect()) return;
     if (permission !== undefined && !requirePermissionOr(permission)) return;
-    mount(<AppShellContainer activePath={path}>{element()}</AppShellContainer>);
+    mount(
+      <AppShellContainer activePath={path}>
+        <PluginPageHost path={path} fallback={element} />
+      </AppShellContainer>
+    );
   });
 }
 
@@ -96,8 +128,30 @@ page("/providers", () => <ProvidersPage />, "providers.manage");
 page("/role-mappings", () => <RoleMappingsPage />, "roles.manage");
 page("/roles", () => <RolesPage />, "roles.manage");
 page("/rate-limits", () => <RateLimitsPage />, "ratelimits.manage");
+page("/plugins", () => <PluginsPage />, "plugins.manage");
 page("/audit", () => <AuditPage />, "audit.read");
+
+onNotFound(() => {
+  if (!guardOrRedirect()) return;
+  const hash = location.hash.slice(1) || "/";
+  const path = hash.split("?")[0] ?? "/";
+  const pluginRoute = getPluginRoutes().find((r) => r.path === path);
+  if (pluginRoute === undefined) {
+    navigate("/");
+    return;
+  }
+  if (pluginRoute.permission !== undefined && !requirePermissionOr(pluginRoute.permission)) return;
+  const PluginPage = pluginRoute.component;
+  mount(
+    <AppShellContainer activePath={path}>
+      <PluginErrorBoundary>
+        <PluginPage />
+      </PluginErrorBoundary>
+    </AppShellContainer>
+  );
+});
 
 applyStoredTheme();
 applyStoredLanguage();
+if (isAuthenticated()) void loadActivePlugins();
 startRouter();

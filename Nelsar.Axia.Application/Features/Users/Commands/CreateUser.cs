@@ -4,7 +4,9 @@ using Nelsar.Axia.Application.Common;
 using Nelsar.Axia.Application.Common.Auditing;
 using Nelsar.Axia.Application.Configuration;
 using Nelsar.Axia.Application.Interfaces;
+using Nelsar.Axia.Application.Plugins;
 using Nelsar.Axia.Application.Resources;
+using Nelsar.Axia.PluginSdk;
 using Nelsar.Axia.Contracts.Common;
 using Nelsar.Axia.Domain.Authorization;
 using Nelsar.Axia.Domain.Events;
@@ -28,7 +30,11 @@ namespace Nelsar.Axia.Application.Features.Users.Commands;
 /// and an anonymous RegisterUserCommand — so each states its own rule. If it is not, the
 /// register endpoint should go, and this can then carry the permission like the rest.
 /// </summary>
-internal sealed record CreateUserCommand(string Email, string Name, string Password) : IRequest<UserDto>, IAuditedCommand
+internal sealed record CreateUserCommand(
+    string Email,
+    string Name,
+    string Password,
+    IReadOnlyDictionary<string, string?>? ExtraAttributes = null) : IRequest<UserDto>, IAuditedCommand
 {
     /// <inheritdoc />
     public string AuditTarget => Email;
@@ -51,15 +57,18 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
     private readonly ILdapService _ldapService;
     private readonly IDomainEventPublisher _events;
     private readonly UserDirectory _directory;
+    private readonly IPluginHookRegistry? _hooks;
 
     public CreateUserCommandHandler(
         ILdapService ldapService,
         IDomainEventPublisher events,
-        UserDirectory directory)
+        UserDirectory directory,
+        IPluginHookRegistry? hooks = null)
     {
         _ldapService = ldapService;
         _events = events;
         _directory = directory;
+        _hooks = hooks;
     }
 
     public async Task<UserDto> Handle(CreateUserCommand request, CancellationToken cancellationToken)
@@ -69,6 +78,20 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
         var existing = await _ldapService.GetUserDetailsAsync(email.Value);
         if (existing != null)
             throw new DomainConflictException(ApplicationMessages.UserAlreadyExistsInDirectory());
+
+        var activeHooks = _hooks?.GetUserMutationHooks() ?? [];
+        var extra = request.ExtraAttributes ?? new Dictionary<string, string?>();
+        if (activeHooks.Count > 0)
+        {
+            var beforeCtx = new UserCreateHookContext
+            {
+                Email = email.Value,
+                Name = request.Name,
+                ExtraAttributes = extra
+            };
+            foreach (var hook in activeHooks)
+                await hook.OnBeforeCreateAsync(beforeCtx, cancellationToken);
+        }
 
         await _ldapService.CreateUserAsync(request.Name, email.Value, request.Password);
 
@@ -82,6 +105,18 @@ internal sealed class CreateUserCommandHandler : IRequestHandler<CreateUserComma
 
         await _directory.RememberAsync(userDto);
         await _events.PublishAsync(new UserCreated(userDto.Id, email.Value));
+
+        if (activeHooks.Count > 0)
+        {
+            var afterCtx = new UserCreatedHookContext
+            {
+                User = userDto,
+                ExtraAttributes = extra
+            };
+            foreach (var hook in activeHooks)
+                await hook.OnAfterCreateAsync(afterCtx, cancellationToken);
+        }
+
         return userDto;
     }
 }

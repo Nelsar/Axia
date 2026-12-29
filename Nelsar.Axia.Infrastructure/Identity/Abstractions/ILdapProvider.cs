@@ -1,4 +1,5 @@
-﻿using Nelsar.Axia.Domain.Entities;
+﻿using Nelsar.Axia.Contracts.Modules;
+using Nelsar.Axia.Domain.Entities;
 
 namespace Nelsar.Axia.Infrastructure.Identity.Abstractions;
 
@@ -128,4 +129,7 @@ internal interface ILdapProvider
 
     /// <summary>False when there was no such entry; refusals are exceptions, never false.</summary>
     bool DeleteComputer(string dn);
+
+    LdifImportResponse ImportLdif(LdifImportRequest request) =>
+        throw new NotSupportedException("LDIF import requires the StandardLdap provider.");
 }
