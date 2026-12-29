@@ -11,7 +11,7 @@ of it matters to you.
 
 ## Next
 
-What stands between the MVP and running it comfortably in production, roughly in order.
+What is planned next for production deployments, roughly in order.
 
 - **Ending a session.** Sign-out, short-lived tokens with refresh, or a deny list. Today a token is
   valid until it expires unless the account is switched off in the directory, so a stolen one stays

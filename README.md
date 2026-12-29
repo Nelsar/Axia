@@ -5,7 +5,7 @@
   </picture>
 </p>
 
-# Nelsar Axia — open-source, web-based Active Directory management tool with a web console and REST API
+# Nelsar Axia
 
 [![CI](https://github.com/Nelsar/Axia/actions/workflows/ci.yml/badge.svg)](https://github.com/Nelsar/Axia/actions/workflows/ci.yml)
 [![CodeQL](https://github.com/Nelsar/Axia/actions/workflows/codeql.yml/badge.svg)](https://github.com/Nelsar/Axia/actions/workflows/codeql.yml)
@@ -13,17 +13,14 @@
 [![.NET 10](https://img.shields.io/badge/.NET-10-512BD4.svg)](https://dotnet.microsoft.com/)
 [![React + TypeScript](https://img.shields.io/badge/console-React%20%2B%20TypeScript-3178C6.svg)](frontend/)
 
-**Nelsar Axia** is a self-hosted, **web-based Active Directory management tool** — a web console and REST API for managing **Active Directory**,
-**Samba AD**, **OpenLDAP** and other LDAP directories from the browser: users, groups, organizational units (OUs)
-and computer accounts, across several directories from one instance — with role-based access,
-an audit log and bulk user provisioning.
+Self-hosted web console and REST API for managing **Active Directory**, **Samba AD**,
+**OpenLDAP**, and other LDAP directories from the browser: users, groups, organizational units
+(OUs), and computer accounts across multiple directories from one instance — with role-based
+access control, an audit log, and bulk user provisioning.
 
 Built on .NET 10 (ASP.NET Core) with a React/TypeScript console. Licensed under
-[Apache 2.0](LICENSE).
-
-> **Status: MVP.** The API and console do what is described below, and 959 tests cover it. What is
-> not yet here is listed under [Not in scope yet](#not-in-scope-yet) — read it before deciding
-> whether this fits.
+[Apache 2.0](LICENSE). See [Known limitations](#known-limitations) and
+[SECURITY.md](SECURITY.md#known-limitations) for current scope and deployment notes.
 
 ![The users screen: every account with the role it signs in with](docs/screenshots/users.png)
 
@@ -110,8 +107,7 @@ without passing that check, and a test asserts it.
 
 ## Quick start
 
-The fastest way to see it working: the API, the console and an OpenLDAP with demo accounts, in
-Docker. It needs Docker with Compose v2 and nothing else.
+Run the API, the web console, PostgreSQL, and a demo OpenLDAP directory with Docker Compose (requires Docker with Compose v2):
 
 ```bash
 git clone https://github.com/Nelsar/Axia.git
@@ -396,12 +392,11 @@ the tests if a message is left untranslated.
 dotnet test
 ```
 
-959 tests. Beyond the usual, they pin the things that only fail quietly: layer boundaries,
-authorisation on every guarded use case, what may reach a log sink, multi-directory isolation,
-each database's migrations against the model, and translation completeness in every supported
-language.
+The test suite verifies layer boundaries, authorisation on every guarded use case, log redaction
+and masking, multi-directory isolation, database migrations against the model, and translation
+completeness across all supported languages.
 
-## Not in scope yet
+## Known limitations
 
 Said plainly, so nobody discovers it after deploying:
 
@@ -420,11 +415,8 @@ What comes next is in [ROADMAP.md](ROADMAP.md); what changed between versions, i
 
 ## Contributing
 
-Small contributions are the useful ones here — a safer default, a failure that reports itself
-badly, a translation that reads wrong to someone who speaks the language. See
-[CONTRIBUTING.md](CONTRIBUTING.md) for how to run what CI runs, and for the conventions that are
-enforced by tests rather than by review. Everyone taking part is asked to follow the
-[code of conduct](CODE_OF_CONDUCT.md).
+Small contributions are welcome — a safer default, clearer error reporting, or a translation
+improvement. Everyone taking part is asked to follow the [code of conduct](CODE_OF_CONDUCT.md).
 
 Found something exploitable? Please report it privately rather than in an issue —
 [SECURITY.md](SECURITY.md#reporting-a-vulnerability) says how, and sets out what the project does
