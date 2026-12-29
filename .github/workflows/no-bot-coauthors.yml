@@ -1,0 +1,51 @@
+name: No Bot or AI Co-Authors
+
+on:
+  pull_request:
+    branches: [main]
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  check-commits:
+    name: Disallow bot and AI commit trailers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Check commit authors and Co-authored-by trailers
+        shell: bash
+        run: |
+          if [ "${{ github.event_name }}" = "pull_request" ]; then
+            RANGE="${{ github.event.pull_request.base.sha }}..${{ github.event.pull_request.head.sha }}"
+          else
+            RANGE="HEAD~1..HEAD"
+          fi
+
+          BOT_PATTERN='\[bot\]|copilot|claude|anthropic|openai|chatgpt|gemini|antigravity|cursor|noreply@anthropic\.com'
+          FAILED=0
+
+          while IFS= read -r sha; do
+            author=$(git show -s --format='%an <%ae>' "$sha")
+            if echo "$author" | grep -Eqi "$BOT_PATTERN"; then
+              echo "ERROR: Commit $sha has a bot/AI author: $author"
+              FAILED=1
+            fi
+
+            while IFS= read -r line; do
+              if echo "$line" | grep -Eqi "$BOT_PATTERN"; then
+                echo "ERROR: Commit $sha contains a disallowed Co-authored-by trailer: $line"
+                FAILED=1
+              fi
+            done < <(git show -s --format='%B' "$sha" | grep -i '^Co-authored-by:' || true)
+          done < <(git rev-list "$RANGE")
+
+          if [ "$FAILED" -ne 0 ]; then
+            echo "Remove bot/AI authors and Co-authored-by trailers before merging."
+            exit 1
+          fi
